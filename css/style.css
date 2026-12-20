@@ -72,6 +72,11 @@ body {
   letter-spacing: 0;
 }
 
+.hud-value[data-low] {
+  color: var(--alert);
+  font-weight: 700;
+}
+
 .top-actions {
   display: flex;
   gap: 0.5rem;
@@ -522,4 +527,10 @@ button:disabled {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
+}
+
+.mission-feedback[data-kind="warning"] {
+  border-left-color: var(--alert);
+  background: rgb(255 77 77 / 0.08);
+  color: var(--alert);
 }

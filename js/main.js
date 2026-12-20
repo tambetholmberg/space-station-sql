@@ -8,6 +8,7 @@ import { readSchema, renderSchema } from "./schema.js";
 import { attachAutocomplete } from "./autocomplete.js";
 import { createHud } from "./hud.js";
 import { renderMap } from "./map.js";
+import { createOxygen } from "./oxygen.js";
 
 const status = document.querySelector("#status");
 const editor = document.querySelector("#sql-editor");
@@ -24,6 +25,7 @@ const mapPanel = document.querySelector("#map");
 const hudElements = {
   mission: document.querySelector("#hud-mission"),
   crew: document.querySelector("#hud-crew"),
+  oxygen: document.querySelector("#hud-oxygen"),
 };
 
 function showMission(missions) {
@@ -39,7 +41,7 @@ function showMission(missions) {
   missionPanel.hidden = false;
 }
 
-/** @param {"success" | "info"} kind */
+/** @param {"success" | "info" | "warning"} kind */
 function showFeedback(text, kind = "success") {
   missionFeedback.textContent = text ?? "";
   missionFeedback.dataset.kind = kind;
@@ -56,10 +58,11 @@ try {
   const runQuery = createQueryRunner(sqlite3, db);
   const missions = createMissionTracker(db);
   const hud = createHud(hudElements, db);
+  const oxygen = createOxygen();
 
   // The top bar and the map show the current data and section.
   const showStation = () => {
-    hud.update(missions);
+    hud.update(missions, oxygen);
     renderMap(mapPanel, db, SECTION_ROOMS[missions.section]);
   };
 
@@ -67,35 +70,57 @@ try {
   const gameStart = snapshotDatabase(db);
   let sectionStart = gameStart;
 
-  const run = () => {
-    const outcome = runQuery(editor.value);
-    renderOutcome(result, outcome);
-    if (outcome.ok && outcome.kind === "changes") renderSchema(schemaPanel, db);
-
-    const completed = missions.submit(outcome);
-    showStation();
-    if (!completed) {
-      showFeedback(null);
-      return;
-    }
-
-    let message = `Mission ${completed.number} complete.`;
-    if (missions.current?.section !== completed.section) {
-      message += ` ${completed.section} section complete.`;
-      if (missions.current) sectionStart = snapshotDatabase(db);
-    }
-    showFeedback(message);
-    showMission(missions);
-  };
-
-  const restartSection = () => {
-    if (!confirm("Restart this section? Your changes since the section started will be undone.")) return;
+  /** Goes back to the start of the current section, with its data and a full suit. */
+  const restoreSection = () => {
     restoreDatabase(db, sectionStart);
     missions.restartSection();
+    oxygen.refill();
     renderSchema(schemaPanel, db);
     showStation();
     result.replaceChildren();
     showMission(missions);
+  };
+
+  const run = () => {
+    const outcome = runQuery(editor.value);
+    renderOutcome(result, outcome);
+    if (outcome.ok && outcome.kind === "changes") {
+      renderSchema(schemaPanel, db);
+      oxygen.spend();
+    }
+
+    const completed = missions.submit(outcome);
+    let message = null;
+    if (completed) {
+      message = `Mission ${completed.number} complete.`;
+      if (missions.current?.section !== completed.section) {
+        message += ` ${completed.section} section complete.`;
+        if (missions.current) {
+          sectionStart = snapshotDatabase(db);
+          oxygen.refill();
+        }
+      }
+      showMission(missions);
+    }
+
+    // Out of oxygen: the section starts again. Completing the last mission ends the game instead.
+    if (oxygen.empty && missions.current) {
+      restoreSection();
+      showFeedback(
+        `Your suit ran out of oxygen. You are back at the start of the ${missions.current.section} section, ` +
+          "the data is as it was then, and your suit is full again.",
+        "warning"
+      );
+      return;
+    }
+
+    showStation();
+    showFeedback(message);
+  };
+
+  const restartSection = () => {
+    if (!confirm("Restart this section? Your changes since the section started will be undone.")) return;
+    restoreSection();
     showFeedback(`Section restarted. The data is back as it was when the ${missions.current.section} section started.`, "info");
   };
 
@@ -104,6 +129,7 @@ try {
     restoreDatabase(db, gameStart);
     sectionStart = gameStart;
     missions.reset();
+    oxygen.refill();
     renderSchema(schemaPanel, db);
     showStation();
     result.replaceChildren();

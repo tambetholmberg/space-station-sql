@@ -21,7 +21,8 @@ This section is a draft and will be updated as the game is built.
 - **Autocomplete** suggests keywords, tables and columns as you type. After `table.` it suggests only that table's columns. Press **Tab** or **Enter** to accept a suggestion, or click it. **Arrow Up** and **Arrow Down** choose another suggestion, and **Escape** closes the list.
 - Explore freely: a query that does not meet the goal is never punished.
 - Use what your queries tell you. Your suit **oxygen** and the station's **battery energy** are limited, so plan your route and choose carefully which crew modules to open first.
-- The top bar shows your **mission** out of 20 and how many of the 6 crew members you have **saved**. A crew member is saved when the door of their crew module is unlocked; the injured crew member counts only once they are in the medbay. Suit oxygen will be added to the top bar later. The game ends when VEGA is shut down.
+- **Suit oxygen** starts at 100%. SELECT is free, but every INSERT, UPDATE or DELETE that runs uses 5%, even when it changes no rows. The suit is refilled when a new section starts. If the oxygen runs out, the current section starts again with its starting data and a full suit.
+- The top bar shows your **mission** out of 20, how many of the 6 crew members you have **saved** and your suit **oxygen**. A crew member is saved when the door of their crew module is unlocked; the injured crew member counts only once they are in the medbay. The game ends when VEGA is shut down.
 - **Restart section** returns to the first mission of the current section and undoes your changes to the data since the section started. Changes from earlier sections are kept.
 - **Reset game** restores the starting data and returns to mission 1. Both buttons ask for confirmation first.
 
@@ -110,8 +111,9 @@ The numbers follow the assignment's list of required SQL features.
 │   ├── query.js     Runs the player's SQL: one allowed statement at a time
 │   ├── missions.js  The missions and how a query result is checked against a goal
 │   ├── schema.js    The schema panel: tables, columns, keys and row counts
-│   ├── hud.js       The top bar indicators: current mission and saved crew
+│   ├── hud.js       The top bar indicators: mission, saved crew and oxygen
 │   ├── map.js       The station map: decks, rooms, doors, oxygen and crew
+│   ├── oxygen.js    The suit oxygen rules
 │   ├── terminal.js  Shows query results and error messages
 │   └── autocomplete.js  Suggests keywords, tables and columns in the editor
 └── vendor/

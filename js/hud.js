@@ -1,4 +1,5 @@
-// The indicators in the top bar: the current mission and the saved crew.
+// The indicators in the top bar: the current mission, the saved crew and the
+// suit oxygen.
 
 import { TOTAL_MISSIONS } from "./missions.js";
 
@@ -21,7 +22,7 @@ export function countSavedCrew(db) {
 
 /**
  * Creates the top bar indicators.
- * @param {{mission: HTMLElement, crew: HTMLElement}} elements The value elements.
+ * @param {{mission: HTMLElement, crew: HTMLElement, oxygen: HTMLElement}} elements The value elements.
  * @param {object} db
  */
 export function createHud(elements, db) {
@@ -29,12 +30,17 @@ export function createHud(elements, db) {
   const totalCrew = db.selectValue("SELECT COUNT(*) FROM crew");
 
   return {
-    /** @param {{current: {number: number} | null}} missions */
-    update(missions) {
+    /**
+     * @param {{current: {number: number} | null}} missions
+     * @param {ReturnType<typeof import("./oxygen.js").createOxygen>} oxygen
+     */
+    update(missions, oxygen) {
       elements.mission.textContent = missions.current
         ? `${missions.current.number} / ${TOTAL_MISSIONS}`
         : `${TOTAL_MISSIONS} / ${TOTAL_MISSIONS} complete`;
       elements.crew.textContent = `${countSavedCrew(db)} / ${totalCrew}`;
+      elements.oxygen.textContent = `${oxygen.level}%${oxygen.low ? " low" : ""}`;
+      elements.oxygen.toggleAttribute("data-low", oxygen.low);
     },
   };
 }
