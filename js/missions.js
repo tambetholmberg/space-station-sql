@@ -9,6 +9,9 @@ export const TOTAL_MISSIONS = 20;
  *   (in any order) as the expected query.
  * - "key": the result has the `key` column, and its values are the same as the
  *   expected query's values (in any order). Other columns are free.
+ * - "value": the result is one row with one value, the same as the expected
+ *   query's value. The column name is free, so an alias is fine.
+ * With `ordered: true` the rows must also come in the expected order.
  */
 export const MISSIONS = [
   {
@@ -65,6 +68,39 @@ export const MISSIONS = [
     goal: "Why is the crew locked in? Find the messages in VEGA's log that mention LOCKDOWN.",
     check: { match: "key", key: "message", sql: "SELECT message FROM ai_log WHERE message LIKE '%LOCKDOWN%'" },
   },
+  {
+    number: 10,
+    section: "Storage",
+    goal: "The cargo lift to the upper decks has no power, but Storage is full of batteries. Sort the batteries by charge, from the fullest to the emptiest.",
+    check: {
+      match: "key",
+      key: "name",
+      ordered: true,
+      sql: "SELECT name FROM items WHERE type = 'battery' ORDER BY charge DESC",
+    },
+  },
+  {
+    number: 11,
+    section: "Storage",
+    goal: "The cargo lift has room for only 3 batteries. Find the 3 batteries with the most charge.",
+    check: {
+      match: "key",
+      key: "name",
+      sql: "SELECT name FROM items WHERE type = 'battery' ORDER BY charge DESC LIMIT 3",
+    },
+  },
+  {
+    number: 12,
+    section: "Storage",
+    goal: "How many people are waiting for you? Count the crew members who are locked in.",
+    check: { match: "value", sql: "SELECT COUNT(*) FROM crew WHERE status = 'locked'" },
+  },
+  {
+    number: 13,
+    section: "Storage",
+    goal: "The cargo lift needs 250 units of energy. Add up the charge of the 3 batteries you found (items 3, 5 and 8).",
+    check: { match: "value", sql: "SELECT SUM(charge) FROM items WHERE id IN (3, 5, 8)" },
+  },
 ];
 
 /**
@@ -109,7 +145,11 @@ function meetsGoal(db, check, outcome) {
     const position = actualColumns.indexOf(normalizeName(check.key));
     if (position === -1) return false;
     const actualValues = outcome.rows.map((row) => [row[position]]);
-    return sameRows(actualValues, expected.rows);
+    return sameRows(actualValues, expected.rows, check.ordered);
+  }
+
+  if (check.match === "value") {
+    return outcome.columns.length === 1 && sameRows(outcome.rows, expected.rows);
   }
 
   // "exact": same columns in any order, then the same rows in any order.
@@ -119,7 +159,7 @@ function meetsGoal(db, check, outcome) {
   if (order.includes(-1) || new Set(order).size !== order.length) return false;
 
   const reordered = outcome.rows.map((row) => order.map((i) => row[i]));
-  return sameRows(reordered, expected.rows);
+  return sameRows(reordered, expected.rows, check.ordered);
 }
 
 function runExpected(db, sql) {
@@ -128,13 +168,16 @@ function runExpected(db, sql) {
   return { columns, rows };
 }
 
-/** Compares two lists of rows as multisets, ignoring their order. */
-function sameRows(a, b) {
+/** Compares two lists of rows. Unless `ordered`, their order does not matter. */
+function sameRows(a, b, ordered = false) {
   if (a.length !== b.length) return false;
-  const key = (row) => JSON.stringify(row);
-  const sortedA = a.map(key).sort();
-  const sortedB = b.map(key).sort();
-  return sortedA.every((value, i) => value === sortedB[i]);
+  const keysA = a.map((row) => JSON.stringify(row));
+  const keysB = b.map((row) => JSON.stringify(row));
+  if (!ordered) {
+    keysA.sort();
+    keysB.sort();
+  }
+  return keysA.every((value, i) => value === keysB[i]);
 }
 
 function normalizeName(name) {
