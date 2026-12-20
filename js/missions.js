@@ -11,6 +11,9 @@ export const TOTAL_MISSIONS = 20;
  *   expected query's values (in any order). Other columns are free.
  * - "value": the result is one row with one value, the same as the expected
  *   query's value. The column name is free, so an alias is fine.
+ * - "values": the result has the expected number of rows, and some of its
+ *   columns hold exactly the expected query's rows (in any order). Column
+ *   names and order are free, so a join's two `name` columns are fine.
  * With `ordered: true` the rows must also come in the expected order.
  */
 export const MISSIONS = [
@@ -101,6 +104,24 @@ export const MISSIONS = [
     goal: "The cargo lift needs 250 units of energy. Add up the charge of the 3 batteries you found (items 3, 5 and 8).",
     check: { match: "value", sql: "SELECT SUM(charge) FROM items WHERE id IN (3, 5, 8)" },
   },
+  {
+    number: 14,
+    section: "Comms",
+    goal: "The comms console shows only room numbers. Join the crew to their rooms: show each crew member's name, the name of their room and its oxygen level.",
+    check: {
+      match: "values",
+      sql: "SELECT crew.name, rooms.name, rooms.oxygen_level FROM crew INNER JOIN rooms ON crew.room_id = rooms.id",
+    },
+  },
+  {
+    number: 15,
+    section: "Comms",
+    goal: "You can open only some of the crew modules. Count the locked-in people in each module, and show each module by its name.",
+    check: {
+      match: "values",
+      sql: "SELECT rooms.name, COUNT(*) FROM crew INNER JOIN rooms ON crew.room_id = rooms.id WHERE crew.status = 'locked' GROUP BY rooms.name",
+    },
+  },
 ];
 
 /**
@@ -148,6 +169,23 @@ function meetsGoal(db, check, outcome) {
     return sameRows(actualValues, expected.rows, check.ordered);
   }
 
+  if (check.match === "values") {
+    if (outcome.rows.length !== expected.rows.length) return false;
+    // For each expected column, only the result columns with the same values can match.
+    const candidates = expected.columns.map((_, j) =>
+      actualColumns
+        .map((_, i) => i)
+        .filter((i) => sameRows(column(outcome.rows, i), column(expected.rows, j)))
+    );
+    return someColumnChoice(candidates, (choice) =>
+      sameRows(
+        outcome.rows.map((row) => choice.map((i) => row[i])),
+        expected.rows,
+        check.ordered
+      )
+    );
+  }
+
   if (check.match === "value") {
     return outcome.columns.length === 1 && sameRows(outcome.rows, expected.rows);
   }
@@ -166,6 +204,23 @@ function runExpected(db, sql) {
   const columns = [];
   const rows = db.exec({ sql, rowMode: "array", returnValue: "resultRows", columnNames: columns });
   return { columns, rows };
+}
+
+/**
+ * Picks one different result column for each expected column, out of that
+ * column's candidates, and returns true as soon as `test` accepts a choice.
+ */
+function someColumnChoice(candidates, test, choice = []) {
+  if (choice.length === candidates.length) return test(choice);
+  for (const i of candidates[choice.length]) {
+    if (choice.includes(i)) continue;
+    if (someColumnChoice(candidates, test, [...choice, i])) return true;
+  }
+  return false;
+}
+
+function column(rows, index) {
+  return rows.map((row) => [row[index]]);
 }
 
 /** Compares two lists of rows. Unless `ordered`, their order does not matter. */
