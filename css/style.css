@@ -3,6 +3,7 @@
   --text: #d7e1ea;
   --muted: #7d8b99;
   --alert: #ff4d4d;
+  --ok: #6fdc8c;
   --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
 }
 
@@ -37,5 +38,13 @@ body {
 
 .status {
   font-family: var(--mono);
+  color: var(--muted);
+}
+
+.status[data-state="ready"] {
+  color: var(--ok);
+}
+
+.status[data-state="error"] {
   color: var(--alert);
 }

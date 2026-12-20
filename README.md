@@ -26,8 +26,9 @@ This section is a draft and will be updated as the game is built.
 ## Database
 
 - **System:** SQLite, official WebAssembly build. It runs in your browser, so every player has their own database.
-- **Version:** recorded here once SQLite is added to the game.
-- **Game data:** `data/station.sql` will create and fill the tables. It is separate from the game code.
+- **Version:** SQLite 3.55.0 (`sqlite-wasm-3550000.zip` from [sqlite.org](https://sqlite.org/download.html)). The game shows the version when it starts, and `SELECT sqlite_version();` returns it too.
+- **Game data:** `data/station.sql` creates the station tables. It is separate from the game code, and the rows of game data are added together with the missions.
+- **Foreign keys** are turned on, so a row cannot point to a room or item that does not exist.
 
 ## Missions
 
@@ -88,11 +89,16 @@ The numbers follow the assignment's list of required SQL features.
 ├── index.html       Game page
 ├── css/
 │   └── style.css    Styles
-└── js/
-    └── main.js      Game entry point
+├── data/
+│   └── station.sql  Station schema and game data
+├── js/
+│   ├── main.js      Game entry point
+│   └── db.js        Starts SQLite and creates the player's database
+└── vendor/
+    └── sqlite-wasm/ Official SQLite WebAssembly build (see its README.md)
 ```
 
-More folders (`data/`, game modules) are added by later issues.
+More game modules are added by later issues.
 
 ## Run locally
 
