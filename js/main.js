@@ -46,8 +46,17 @@ try {
     renderOutcome(result, outcome);
 
     const completed = missions.submit(outcome);
-    showFeedback(completed && `Mission ${completed.number} complete.`);
-    if (completed) showMission(missions);
+    if (!completed) {
+      showFeedback(null);
+      return;
+    }
+
+    let message = `Mission ${completed.number} complete.`;
+    if (missions.current?.section !== completed.section) {
+      message += ` ${completed.section} section complete.`;
+    }
+    showFeedback(message);
+    showMission(missions);
   };
 
   runButton.addEventListener("click", run);

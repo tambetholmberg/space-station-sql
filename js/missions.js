@@ -41,6 +41,30 @@ export const MISSIONS = [
     goal: "Your suit warns about the air. Find the rooms with less than 18% oxygen.",
     check: { match: "key", key: "name", sql: "SELECT name FROM rooms WHERE oxygen_level < 18" },
   },
+  {
+    number: 6,
+    section: "Corridors",
+    goal: "The doors out of the corridors are locked. Find the code of the door on deck 2 that needs engineer clearance.",
+    check: { match: "key", key: "code", sql: "SELECT code FROM doors WHERE deck = 2 AND clearance = 'engineer'" },
+  },
+  {
+    number: 7,
+    section: "Corridors",
+    goal: "You need people who can repair the station and treat the injured. Find all medics and engineers in the crew.",
+    check: { match: "key", key: "name", sql: "SELECT name FROM crew WHERE role = 'medic' OR role = 'engineer'" },
+  },
+  {
+    number: 8,
+    section: "Corridors",
+    goal: "You will need equipment. Find the items that are tools or batteries.",
+    check: { match: "key", key: "name", sql: "SELECT name FROM items WHERE type IN ('tool', 'battery')" },
+  },
+  {
+    number: 9,
+    section: "Corridors",
+    goal: "Why is the crew locked in? Find the messages in VEGA's log that mention LOCKDOWN.",
+    check: { match: "key", key: "message", sql: "SELECT message FROM ai_log WHERE message LIKE '%LOCKDOWN%'" },
+  },
 ];
 
 /**
