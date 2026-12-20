@@ -50,9 +50,20 @@ class Game {
     page.on("dialog", (dialog) => dialog.accept());
   }
 
+  /** Opens the game and closes the briefing that a new game starts with. */
   async open() {
     await this.page.goto("/");
     await this.ready();
+    await this.closeBriefing();
+  }
+
+  briefing() {
+    return this.page.locator("#briefing");
+  }
+
+  async closeBriefing() {
+    if (await this.briefing().isVisible()) await this.page.click("#briefing-start");
+    await base.expect(this.briefing()).toBeHidden();
   }
 
   async ready() {
@@ -114,4 +125,4 @@ const test = base.test.extend({
   },
 });
 
-module.exports = { test, expect: base.expect, solutions };
+module.exports = { test, expect: base.expect, solutions, Game };

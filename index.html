@@ -18,6 +18,7 @@
       <p class="hud-item">Energy <span id="hud-energy" class="hud-value">–</span></p>
     </div>
     <div class="top-actions">
+      <button id="help-button" class="secondary" type="button" disabled>How to play</button>
       <button id="restart-button" class="secondary" type="button" disabled>Restart section</button>
       <button id="reset-button" class="secondary" type="button" disabled>Reset game</button>
     </div>
@@ -61,5 +62,56 @@
       <div id="schema"></div>
     </aside>
   </main>
+
+  <dialog id="briefing" class="briefing" aria-labelledby="briefing-title">
+    <form method="dialog" class="briefing-body">
+      <h2 id="briefing-title" tabindex="-1" autofocus>Briefing: station Kalev-7</h2>
+
+      <p class="briefing-story">
+        You are an engineer, and you have just woken up from cryosleep on the space station Kalev-7.
+        The station AI, <strong>VEGA</strong>, has declared a lockdown and locked the
+        <strong>6 crew members</strong> into separate modules. The only system that still answers you
+        is a maintenance terminal connected to the station database.
+      </p>
+      <p class="briefing-goal">
+        <strong>Your goal:</strong> work your way from the Cryo Bay to the AI Core, shut VEGA's lockdown
+        down and save as many crew members as you can.
+      </p>
+
+      <h3>How to play</h3>
+      <ul>
+        <li>The <strong>mission</strong> above the editor tells you what to find out or change.</li>
+        <li>Write SQL in the editor and press <strong>Run</strong> or <kbd>Ctrl</kbd> + <kbd>Enter</kbd>.
+          You see the real result, or the database error message. Explore freely: a wrong query is never punished.</li>
+        <li>The <strong>schema</strong> panel lists the tables, their columns and how they are linked (→).</li>
+        <li>The <strong>station map</strong> shows the decks, rooms, doors, oxygen and crew. It changes when your SQL changes the station.</li>
+        <li><strong>Autocomplete</strong> suggests keywords, tables and columns: <kbd>Tab</kbd> or <kbd>Enter</kbd> accepts.</li>
+        <li>Stuck? Press <strong>Hint</strong>. Each mission has 3 hints, and they are free.</li>
+      </ul>
+
+      <h3>Rules</h3>
+      <ul>
+        <li><strong>SELECT is free.</strong> Every INSERT, UPDATE or DELETE uses <strong>5% of your suit oxygen</strong>.
+          A new section refills the suit. If the oxygen runs out, the section starts again.</li>
+        <li>The batteries hold <strong>250 units</strong> of energy, and each open crew module door uses 125,
+          so you can open <strong>only 2 crew modules</strong>. Choose carefully.</li>
+        <li>Crew module doors open only with the <strong>admin keycard</strong> in your inventory.</li>
+      </ul>
+
+      <h3>Progress and the end</h3>
+      <ul>
+        <li>There are <strong>20 missions</strong> in 5 sections: Cryo Bay, Corridors, Storage, Comms and AI Core.
+          The top bar shows your mission, the crew you have saved, your oxygen and the battery energy.</li>
+        <li>The game ends when VEGA is shut down. <strong>The ending depends on how many crew members you saved.</strong></li>
+        <li>Your progress is saved in the browser. <strong>Restart section</strong> undoes the changes of the current section,
+          and <strong>Reset game</strong> starts again from the beginning.</li>
+        <li>Open this briefing again at any time with <strong>How to play</strong>.</li>
+      </ul>
+
+      <div class="briefing-actions">
+        <button id="briefing-start" type="submit">Start</button>
+      </div>
+    </form>
+  </dialog>
 </body>
 </html>

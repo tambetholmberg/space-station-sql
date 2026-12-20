@@ -14,6 +14,7 @@ Live link: coming soon at `https://<domain>/sqlgame`.
 
 This section is a draft and will be updated as the game is built.
 
+- A new game starts with a **briefing**: the story, your goal, how to play, the rules and how the game ends. Press **Start** or Escape to close it. The **How to play** button in the top bar opens it again at any time.
 - The screen has the **station map** on the left, the **SQL terminal** in the middle and the **schema panel** on the right. In a narrow window they are stacked.
 - The **station map** shows the 3 decks and their rooms. Each room shows its oxygen level, whether its door is locked and how many crew members are inside; rooms below 18% oxygen are marked. **You are here** shows where you are. The map is drawn from the database, so it changes when your SQL changes the station.
 - Each mission has a goal shown at the top of the terminal. The **schema panel** lists the tables, their columns and how they relate.
@@ -117,6 +118,7 @@ The numbers follow the assignment's list of required SQL features.
 │   ├── server.js    Small static file server for the tests and `npm start`
 │   ├── game.js      Test helpers and the solutions of all missions
 │   ├── playthrough.spec.js  Plays all 20 missions
+│   ├── briefing.spec.js     The briefing and the How to play button
 │   ├── rules.spec.js        Allowed statements, keycard, energy and oxygen
 │   └── progress.spec.js     Restart section, Reset game, saving and hints
 ├── js/
@@ -131,6 +133,7 @@ The numbers follow the assignment's list of required SQL features.
 │   ├── ending.js    The ending, chosen by how many crew members were saved
 │   ├── save.js      Saves the game in the browser and loads it again
 │   ├── terminal.js  Shows query results and error messages
+│   ├── briefing.js  The briefing dialog with the story and the rules
 │   └── autocomplete.js  Suggests keywords, tables and columns in the editor
 └── vendor/
     └── sqlite-wasm/ Official SQLite WebAssembly build (see its README.md)

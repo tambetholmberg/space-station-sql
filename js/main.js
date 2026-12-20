@@ -11,6 +11,7 @@ import { renderMap } from "./map.js";
 import { createOxygen } from "./oxygen.js";
 import { planEndings, describeEnding } from "./ending.js";
 import { schemaFingerprint, saveGame, loadGame, clearSave } from "./save.js";
+import { createBriefing } from "./briefing.js";
 
 const status = document.querySelector("#status");
 const editor = document.querySelector("#sql-editor");
@@ -24,6 +25,8 @@ const missionHints = document.querySelector("#mission-hints");
 const hintButton = document.querySelector("#hint-button");
 const restartButton = document.querySelector("#restart-button");
 const resetButton = document.querySelector("#reset-button");
+const helpButton = document.querySelector("#help-button");
+const briefing = createBriefing(document.querySelector("#briefing"), editor);
 const schemaPanel = document.querySelector("#schema");
 const mapPanel = document.querySelector("#map");
 const hudElements = {
@@ -196,6 +199,7 @@ try {
     result.replaceChildren();
     showMission(missions);
     showFeedback("Game reset. The station data is back at its starting state.", "info");
+    briefing.open();
   };
 
   attachAutocomplete(editor, readSchema(db));
@@ -207,6 +211,7 @@ try {
   });
   restartButton.addEventListener("click", restartSection);
   resetButton.addEventListener("click", resetGame);
+  helpButton.addEventListener("click", () => briefing.open());
   editor.addEventListener("keydown", (event) => {
     if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
       event.preventDefault();
@@ -253,10 +258,13 @@ try {
   runButton.disabled = false;
   restartButton.disabled = false;
   resetButton.disabled = false;
+  helpButton.disabled = false;
   editor.focus();
 
   const tables = listTables(db);
   showStatus(`SQLite ${version} ready. ${tables.length} tables loaded.`, "ready");
+  // A new game starts with the briefing; a saved game continues straight away.
+  if (!loaded) briefing.open();
 } catch (error) {
   console.error(error);
   showStatus(`The station database failed to start: ${error.message}`, "error");

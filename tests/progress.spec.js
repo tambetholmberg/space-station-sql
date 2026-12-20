@@ -20,6 +20,8 @@ test("Reset game goes back to the first mission and the starting data", async ({
   await game.run("UPDATE rooms SET power = 1 WHERE id = 3");
 
   await game.page.click("#reset-button");
+  await expect(game.briefing()).toBeVisible();
+  await game.closeBriefing();
   expect(await game.missionLabel()).toMatch(/^Mission 1 \/ 20 · Cryo Bay$/);
   expect(await game.value("SELECT power FROM rooms WHERE id = 3")).toBe("0");
   expect((await game.hud()).oxygen).toBe("100%");
