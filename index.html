@@ -27,9 +27,11 @@
       </div>
 
       <label class="editor-label" for="sql-editor">SQL</label>
-      <textarea id="sql-editor" class="editor" rows="6" spellcheck="false"
-                autocomplete="off" autocapitalize="off"
-                placeholder="SELECT * FROM rooms;" disabled></textarea>
+      <div class="editor-wrap">
+        <textarea id="sql-editor" class="editor" rows="6" spellcheck="false"
+                  autocomplete="off" autocapitalize="off"
+                  placeholder="SELECT * FROM rooms;" disabled></textarea>
+      </div>
 
       <div class="editor-actions">
         <button id="run-button" type="button" disabled>Run</button>

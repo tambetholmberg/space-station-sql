@@ -17,7 +17,7 @@ This section is a draft and will be updated as the game is built.
 - The screen has two halves: the **station map** on the left and the **SQL terminal** on the right.
 - Each mission has a goal shown at the top of the terminal. The **schema panel** lists the tables, their columns and how they relate.
 - Write SQL in the editor and press **Ctrl + Enter** to run it. You always see the real result or the database error message.
-- **Autocomplete** suggests keywords, tables and columns as you type. Press **Tab** or **Enter** to accept a suggestion.
+- **Autocomplete** suggests keywords, tables and columns as you type. After `table.` it suggests only that table's columns. Press **Tab** or **Enter** to accept a suggestion, or click it. **Arrow Up** and **Arrow Down** choose another suggestion, and **Escape** closes the list.
 - Explore freely: a query that does not meet the goal is never punished.
 - Use what your queries tell you. Your suit **oxygen** and the station's **battery energy** are limited, so plan your route and choose carefully which crew modules to open first.
 - The top bar shows your mission, oxygen and how many crew members you have saved. The game ends when VEGA is shut down.
@@ -109,7 +109,8 @@ The numbers follow the assignment's list of required SQL features.
 │   ├── query.js     Runs the player's SQL: one allowed statement at a time
 │   ├── missions.js  The missions and how a query result is checked against a goal
 │   ├── schema.js    The schema panel: tables, columns, keys and row counts
-│   └── terminal.js  Shows query results and error messages
+│   ├── terminal.js  Shows query results and error messages
+│   └── autocomplete.js  Suggests keywords, tables and columns in the editor
 └── vendor/
     └── sqlite-wasm/ Official SQLite WebAssembly build (see its README.md)
 ```

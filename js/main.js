@@ -4,7 +4,8 @@ import { openStationDatabase, listTables, snapshotDatabase, restoreDatabase } fr
 import { createQueryRunner } from "./query.js";
 import { renderOutcome } from "./terminal.js";
 import { createMissionTracker, TOTAL_MISSIONS } from "./missions.js";
-import { renderSchema } from "./schema.js";
+import { readSchema, renderSchema } from "./schema.js";
+import { attachAutocomplete } from "./autocomplete.js";
 
 const status = document.querySelector("#status");
 const editor = document.querySelector("#sql-editor");
@@ -92,6 +93,8 @@ try {
     showMission(missions);
     showFeedback("Game reset. The station data is back at its starting state.", "info");
   };
+
+  attachAutocomplete(editor, readSchema(db));
 
   runButton.addEventListener("click", run);
   restartButton.addEventListener("click", restartSection);

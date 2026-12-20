@@ -123,6 +123,10 @@ body {
   line-height: 1.5;
 }
 
+.editor-wrap {
+  position: relative;
+}
+
 .editor:focus {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
@@ -165,6 +169,46 @@ button:disabled {
 .hint {
   font-size: 0.8rem;
   color: var(--muted);
+}
+
+/* Autocomplete */
+
+.autocomplete {
+  position: absolute;
+  z-index: 10;
+  min-width: 220px;
+  max-width: 360px;
+  max-height: 240px;
+  margin: 0;
+  padding: 0.25rem 0;
+  overflow-y: auto;
+  list-style: none;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.45);
+  font-family: var(--mono);
+  font-size: 0.85rem;
+}
+
+.autocomplete li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.25rem 0.75rem;
+  cursor: pointer;
+}
+
+.autocomplete li.active {
+  background: rgb(79 179 255 / 0.18);
+}
+
+.autocomplete-detail {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* Results */
