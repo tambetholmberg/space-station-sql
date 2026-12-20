@@ -6,9 +6,10 @@ import { renderOutcome } from "./terminal.js";
 import { createMissionTracker, TOTAL_MISSIONS, SECTION_ROOMS } from "./missions.js";
 import { readSchema, renderSchema } from "./schema.js";
 import { attachAutocomplete } from "./autocomplete.js";
-import { createHud } from "./hud.js";
+import { createHud, countSavedCrew } from "./hud.js";
 import { renderMap } from "./map.js";
 import { createOxygen } from "./oxygen.js";
+import { planEndings, describeEnding } from "./ending.js";
 
 const status = document.querySelector("#status");
 const editor = document.querySelector("#sql-editor");
@@ -29,15 +30,20 @@ const hudElements = {
   energy: document.querySelector("#hud-energy"),
 };
 
-function showMission(missions) {
+/**
+ * @param {ReturnType<typeof createMissionTracker>} missions
+ * @param {ReturnType<typeof describeEnding> | null} ending Shown once every mission is complete.
+ */
+function showMission(missions, ending = null) {
   const mission = missions.current;
   if (mission) {
     missionLabel.textContent = `Mission ${mission.number} / ${TOTAL_MISSIONS} · ${mission.section}`;
     missionGoal.textContent = mission.goal;
+    delete missionPanel.dataset.ending;
   } else {
     missionLabel.textContent = "All missions complete";
-    missionGoal.textContent =
-      "VEGA's lockdown is over: its lockdown directives are gone and Kalev-7 is yours again.";
+    missionGoal.textContent = ending.text;
+    missionPanel.dataset.ending = ending.kind;
   }
   missionPanel.hidden = false;
 }
@@ -60,6 +66,7 @@ try {
   const missions = createMissionTracker(db);
   const hud = createHud(hudElements, db);
   const oxygen = createOxygen();
+  const endings = planEndings(db);
 
   // The top bar and the map show the current data and section.
   const showStation = () => {
@@ -101,7 +108,8 @@ try {
           oxygen.refill();
         }
       }
-      showMission(missions);
+      // The ending is decided when the last mission is complete, and then stays.
+      showMission(missions, missions.current ? null : describeEnding(endings, countSavedCrew(db)));
     }
 
     // Out of oxygen: the section starts again. Completing the last mission ends the game instead.

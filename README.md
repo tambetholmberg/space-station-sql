@@ -24,6 +24,7 @@ This section is a draft and will be updated as the game is built.
 - **Battery energy** is 250 units, the charge of the 3 batteries from mission 13. Each open crew module door uses 125, so you can open only 2 crew modules. A statement that would open a third one fails with an error and changes nothing; locking a door again gives its energy back.
 - **Suit oxygen** starts at 100%. SELECT is free, but every INSERT, UPDATE or DELETE that runs uses 5%, even when it changes no rows. The suit is refilled when a new section starts. If the oxygen runs out, the current section starts again with its starting data and a full suit.
 - The top bar shows your **mission** out of 20, how many of the 6 crew members you have **saved**, your suit **oxygen** and the battery **energy**. A crew member is saved when the door of their crew module is unlocked; the injured crew member counts only once they are in the medbay. The game ends when VEGA is shut down.
+- **The ending** depends on how many crew members you saved. The batteries open only 2 crew modules, so the best possible result is 4 of 6: the 2 modules with the most people, and the injured crew member carried to the medbay. The ending tells you whether you reached it, and if not, how many more could have been saved.
 - **Restart section** returns to the first mission of the current section and undoes your changes to the data since the section started. Changes from earlier sections are kept.
 - **Reset game** restores the starting data and returns to mission 1. Both buttons ask for confirmation first.
 
@@ -116,6 +117,7 @@ The numbers follow the assignment's list of required SQL features.
 │   ├── hud.js       The top bar indicators: mission, saved crew, oxygen and energy
 │   ├── map.js       The station map: decks, rooms, doors, oxygen and crew
 │   ├── oxygen.js    The suit oxygen rules
+│   ├── ending.js    The ending, chosen by how many crew members were saved
 │   ├── terminal.js  Shows query results and error messages
 │   └── autocomplete.js  Suggests keywords, tables and columns in the editor
 └── vendor/
