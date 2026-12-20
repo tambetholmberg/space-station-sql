@@ -4,21 +4,19 @@ A browser game in which you save a space station by writing SQL.
 
 You are an engineer who wakes up from cryosleep on the station Kalev-7. The station AI, VEGA, has locked the crew into separate modules. The only system still working is a maintenance terminal connected to the station database. Explore the data, make decisions with what you find, and change the station with SQL. Your goal is to take the station back from VEGA and save as many of the 6 crew members as you can.
 
-> **Status:** in development. The game is built step by step. See the commit history and the issues.
+> **Status:** complete. All 20 missions can be played from the start to the end. The commit history and the issues show how the game was built, one change at a time.
 
 ## Play online
 
-Live link: coming soon at `https://<domain>/sqlgame`.
+Live link: `https://<domain>/sqlgame`. The link is added here when the game is published (see [Publish](#publish)).
 
 ## How to play
-
-This section is a draft and will be updated as the game is built.
 
 - A new game starts with a **briefing**: the story, your goal, how to play, the rules and how the game ends. Press **Start** or Escape to close it. The **How to play** button in the top bar opens it again at any time.
 - The screen has the **station map** on the left, the **SQL terminal** in the middle and the **schema panel** on the right. In a narrow window they are stacked.
 - The **station map** shows the 3 decks and their rooms. Each room shows its oxygen level, whether its door is locked and how many crew members are inside; rooms below 18% oxygen are marked. **You are here** shows where you are. The map is drawn from the database, so it changes when your SQL changes the station.
 - Each mission has a goal shown at the top of the terminal. The **schema panel** lists the tables, their columns and how they relate.
-- Write SQL in the editor and press **Ctrl + Enter** to run it. You always see the real result or the database error message.
+- Write SQL in the editor and press **Run** or **Ctrl + Enter** to run it. You always see the real result or the database error message.
 - **Autocomplete** suggests only what fits the SQL syntax at the cursor. A statement starts with `SELECT`, `INSERT INTO`, `UPDATE` or `DELETE FROM`, so `SE` suggests `SELECT` and `FR` suggests nothing. After `FROM` or `JOIN` only tables are suggested; after a table the next clauses (`WHERE`, `INNER JOIN`, `ORDER BY`, …); in a condition the columns of the statement's tables, and after a value the operators (`AND`, `OR`, `LIKE`, …). After `table.` it suggests only that table's columns. Press **Tab** or **Enter** to accept a suggestion, or click it. **Arrow Up** and **Arrow Down** choose another suggestion, and **Escape** closes the list.
 - Explore freely: a query that does not meet the goal is never punished.
 - The game checks the result of your query, so any correct query passes. The result must come from the station data: a query that only types the answer, such as `SELECT 250;`, is not accepted.
@@ -78,6 +76,15 @@ This section is a draft and will be updated as the game is built.
 | 19 | AI Core | Move the injured crew member to the medbay |
 | 20 | AI Core | Delete VEGA's lockdown directives but keep life support |
 
+## How missions are checked
+
+- The game checks **what your SQL does, never its text**. No regular expression or stored answer text is compared.
+- For a **SELECT** mission, the game runs its own query on your database and compares the results. Where the goal names the columns to show (missions 1 and 2), those columns must be in the result, in any order; in the other missions the columns are free as long as the result holds the right rows or values. Row order is free unless the goal asks for an order (mission 10). So every correctly written query passes, for example `GROUP BY deck` in place of `DISTINCT deck`, or the two conditions of an `AND` in another order.
+- The result must **come from the station data**: each SELECT mission names the tables or columns the query must read, and SQLite itself reports what a query reads. A query that only types the answer, such as `SELECT 250;`, is not accepted.
+- For an **INSERT, UPDATE or DELETE** mission, the game checks the data after the statement, for example that the admin keycard is in the inventory or that both lockdown directives are gone and the life support directives are kept.
+- A wrong query gets the real result or the database error, and the player can try again. Nothing is lost.
+- **Starting data:** `data/station.sql` is loaded into a new in-memory database when the page opens. The game keeps a copy of the starting data and of the data at the start of each section, so **Reset game** and **Restart section** can put it back.
+
 ## Required SQL features
 
 The numbers follow the assignment's list of required SQL features.
@@ -123,7 +130,7 @@ The numbers follow the assignment's list of required SQL features.
 │   ├── briefing.spec.js     The briefing and the How to play button
 │   ├── autocomplete.spec.js Syntax-aware autocomplete
 │   ├── checks.spec.js       Results must come from the station data
-│   ├── rules.spec.js        Allowed statements, keycard, energy and oxygen
+│   ├── rules.spec.js        Allowed statements, keypads, keycard, energy and oxygen
 │   └── progress.spec.js     Restart section, Reset game, saving and hints
 ├── js/
 │   ├── main.js      Game entry point
@@ -144,8 +151,6 @@ The numbers follow the assignment's list of required SQL features.
     └── sqlite-wasm/ Official SQLite WebAssembly build (see its README.md)
 ```
 
-More game modules are added by later issues.
-
 ## Run locally
 
 The game is plain static files. Serve the project folder with any static web server, because browsers block ES modules and WebAssembly on `file://` pages. For example, with Python:
@@ -157,6 +162,22 @@ python -m http.server 8000
 Then open <http://localhost:8000>.
 
 If you have Node.js, `npm start` serves the game on <http://localhost:8765> without Python.
+
+## Publish
+
+The game needs no build step and no server-side code: publish it by copying files to a web server, for example into the folder `sqlgame` of your site, so that it opens at `https://<domain>/sqlgame/`.
+
+Copy these files and folders, and keep their structure:
+
+```text
+index.html
+css/
+js/
+data/
+vendor/
+```
+
+The game loads its files with relative paths, so it works in any folder. The server must send `.wasm` files with the content type `application/wasm`, and open `https://<domain>/sqlgame` as `https://<domain>/sqlgame/` (with the slash at the end); most servers already do both. The other files (`tests/`, `package.json`, `playwright.config.js`, `node_modules/`) are only for development and are not needed on the server.
 
 ## Run the tests
 
