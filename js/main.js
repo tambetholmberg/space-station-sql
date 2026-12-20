@@ -148,8 +148,10 @@ try {
       oxygen.spend();
     }
 
+    const note = missions.explain(outcome);
     const completed = missions.submit(outcome);
-    let message = null;
+    let message = note;
+    const kind = note ? "warning" : "success";
     if (completed) {
       message = `Mission ${completed.number} complete.`;
       if (missions.current?.section !== completed.section) {
@@ -176,7 +178,7 @@ try {
     }
 
     showStation();
-    showFeedback(message);
+    showFeedback(message, kind);
     save();
   };
 

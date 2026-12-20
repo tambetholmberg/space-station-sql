@@ -21,6 +21,7 @@ This section is a draft and will be updated as the game is built.
 - Write SQL in the editor and press **Ctrl + Enter** to run it. You always see the real result or the database error message.
 - **Autocomplete** suggests keywords, tables and columns as you type. After `table.` it suggests only that table's columns. Press **Tab** or **Enter** to accept a suggestion, or click it. **Arrow Up** and **Arrow Down** choose another suggestion, and **Escape** closes the list.
 - Explore freely: a query that does not meet the goal is never punished.
+- The game checks the result of your query, so any correct query passes. The result must come from the station data: a query that only types the answer, such as `SELECT 250;`, is not accepted.
 - Stuck? Press **Hint**. Each mission has 3 hints, each one a little more helpful: where the data is, which SQL to use, and finally a query with blanks (`…`) to fill in. Hints are free.
 - Use what your queries tell you. Your suit **oxygen** and the station's **battery energy** are limited, so plan your route and choose carefully which crew modules to open first.
 - **Crew module doors** can be unlocked only with the admin keycard (item 14) in your inventory. Without it the statement fails with an error. Locking a door again needs no keycard.
@@ -119,6 +120,7 @@ The numbers follow the assignment's list of required SQL features.
 │   ├── game.js      Test helpers and the solutions of all missions
 │   ├── playthrough.spec.js  Plays all 20 missions
 │   ├── briefing.spec.js     The briefing and the How to play button
+│   ├── checks.spec.js       Results must come from the station data
 │   ├── rules.spec.js        Allowed statements, keycard, energy and oxygen
 │   └── progress.spec.js     Restart section, Reset game, saving and hints
 ├── js/

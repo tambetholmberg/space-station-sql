@@ -28,6 +28,9 @@ export const SECTION_ROOMS = {
  * - "state": for statements that change the database. After any successful
  *   statement, `sql` must return 1 (true) for the database as it is now.
  * With `ordered: true` the rows must also come in the expected order.
+ * With `reads`, the query must also read these table columns ("table.column")
+ * or at least one column of these tables ("table"). SQLite reports what a query
+ * reads, so a query that only types the answer, such as `SELECT 250`, fails.
  *
  * Each mission has 3 hints, from the least to the most help: where the data is,
  * which SQL to use, and a query with blanks (…) to fill in, never the answer.
@@ -42,7 +45,7 @@ export const MISSIONS = [
       "SELECT * shows every column of a table.",
       "SELECT * FROM …;",
     ],
-    check: { match: "exact", sql: "SELECT * FROM systems" },
+    check: { match: "exact", sql: "SELECT * FROM systems", reads: ["systems"] },
   },
   {
     number: 2,
@@ -53,7 +56,7 @@ export const MISSIONS = [
       "List the columns you want after SELECT, separated by a comma.",
       "SELECT …, … FROM systems;",
     ],
-    check: { match: "exact", sql: "SELECT name, status FROM systems" },
+    check: { match: "exact", sql: "SELECT name, status FROM systems", reads: ["systems"] },
   },
   {
     number: 3,
@@ -64,7 +67,7 @@ export const MISSIONS = [
       "DISTINCT after SELECT removes repeated values.",
       "SELECT DISTINCT … FROM rooms;",
     ],
-    check: { match: "exact", sql: "SELECT DISTINCT deck FROM rooms" },
+    check: { match: "exact", sql: "SELECT DISTINCT deck FROM rooms", reads: ["rooms.deck"] },
   },
   {
     number: 4,
@@ -75,7 +78,7 @@ export const MISSIONS = [
       "WHERE keeps only the rows that meet a condition. Put text in single quotes.",
       "SELECT * FROM systems WHERE status = '…';",
     ],
-    check: { match: "rows", sql: "SELECT id, name FROM systems WHERE status = 'offline'" },
+    check: { match: "rows", sql: "SELECT id, name FROM systems WHERE status = 'offline'", reads: ["systems"] },
   },
   {
     number: 5,
@@ -86,7 +89,7 @@ export const MISSIONS = [
       "Compare with < in WHERE. A room with exactly 18% is not dangerous.",
       "SELECT * FROM rooms WHERE oxygen_level … 18;",
     ],
-    check: { match: "rows", sql: "SELECT id, name FROM rooms WHERE oxygen_level < 18" },
+    check: { match: "rows", sql: "SELECT id, name FROM rooms WHERE oxygen_level < 18", reads: ["rooms"] },
   },
   {
     number: 6,
@@ -98,7 +101,7 @@ export const MISSIONS = [
       "SELECT code FROM doors WHERE deck = … AND clearance = '…';",
     ],
     // The goal is the code itself, so only the code column identifies the answer.
-    check: { match: "rows", sql: "SELECT code FROM doors WHERE deck = 2 AND clearance = 'engineer'" },
+    check: { match: "rows", sql: "SELECT code FROM doors WHERE deck = 2 AND clearance = 'engineer'", reads: ["doors.code"] },
   },
   {
     number: 7,
@@ -109,7 +112,7 @@ export const MISSIONS = [
       "OR joins two conditions: one of them is enough.",
       "SELECT * FROM crew WHERE role = 'medic' OR role = '…';",
     ],
-    check: { match: "rows", sql: "SELECT id, name FROM crew WHERE role = 'medic' OR role = 'engineer'" },
+    check: { match: "rows", sql: "SELECT id, name FROM crew WHERE role = 'medic' OR role = 'engineer'", reads: ["crew"] },
   },
   {
     number: 8,
@@ -120,7 +123,7 @@ export const MISSIONS = [
       "IN (…) matches any value in a list.",
       "SELECT * FROM items WHERE type IN ('…', '…');",
     ],
-    check: { match: "rows", sql: "SELECT id, name FROM items WHERE type IN ('tool', 'battery')" },
+    check: { match: "rows", sql: "SELECT id, name FROM items WHERE type IN ('tool', 'battery')", reads: ["items"] },
   },
   {
     number: 9,
@@ -131,7 +134,7 @@ export const MISSIONS = [
       "LIKE compares text with a pattern. % stands for any text, so '%WORD%' finds WORD anywhere.",
       "SELECT * FROM ai_log WHERE message LIKE '%…%';",
     ],
-    check: { match: "rows", sql: "SELECT id, message FROM ai_log WHERE message LIKE '%LOCKDOWN%'" },
+    check: { match: "rows", sql: "SELECT id, message FROM ai_log WHERE message LIKE '%LOCKDOWN%'", reads: ["ai_log"] },
   },
   {
     number: 10,
@@ -147,6 +150,7 @@ export const MISSIONS = [
       match: "rows",
       ordered: true,
       sql: "SELECT id, name, charge FROM items WHERE type = 'battery' ORDER BY charge DESC",
+      reads: ["items.charge"],
     },
   },
   {
@@ -161,6 +165,7 @@ export const MISSIONS = [
     check: {
       match: "rows",
       sql: "SELECT id, name, charge FROM items WHERE type = 'battery' ORDER BY charge DESC LIMIT 3",
+      reads: ["items.charge"],
     },
   },
   {
@@ -172,7 +177,7 @@ export const MISSIONS = [
       "COUNT(*) counts the rows instead of showing them.",
       "SELECT COUNT(*) FROM crew WHERE status = '…';",
     ],
-    check: { match: "value", sql: "SELECT COUNT(*) FROM crew WHERE status = 'locked'" },
+    check: { match: "value", sql: "SELECT COUNT(*) FROM crew WHERE status = 'locked'", reads: ["crew.status"] },
   },
   {
     number: 13,
@@ -183,7 +188,7 @@ export const MISSIONS = [
       "SUM(column) adds up the values of a column. IN picks the items.",
       "SELECT SUM(charge) FROM items WHERE id IN (…);",
     ],
-    check: { match: "value", sql: "SELECT SUM(charge) FROM items WHERE id IN (3, 5, 8)" },
+    check: { match: "value", sql: "SELECT SUM(charge) FROM items WHERE id IN (3, 5, 8)", reads: ["items.charge"] },
   },
   {
     number: 14,
@@ -197,6 +202,7 @@ export const MISSIONS = [
     check: {
       match: "values",
       sql: "SELECT crew.name, rooms.name, rooms.oxygen_level FROM crew INNER JOIN rooms ON crew.room_id = rooms.id",
+      reads: ["crew", "rooms"],
     },
   },
   {
@@ -211,6 +217,7 @@ export const MISSIONS = [
     check: {
       match: "values",
       sql: "SELECT rooms.name, COUNT(*) FROM crew INNER JOIN rooms ON crew.room_id = rooms.id WHERE crew.status = 'locked' GROUP BY rooms.name",
+      reads: ["crew", "rooms"],
     },
   },
   {
@@ -327,11 +334,37 @@ export function createMissionTracker(db) {
      */
     submit(outcome) {
       const mission = MISSIONS[index];
-      if (!mission || !meetsGoal(db, mission.check, outcome)) return null;
+      if (!mission || !meetsGoal(db, mission.check, outcome) || !readsData(mission.check, outcome)) return null;
       index += 1;
       return mission;
     },
+
+    /**
+     * Explains an outcome that did not complete the mission, when the reason is
+     * not plain: the result is right, but it was not calculated from the data.
+     * @returns {string|null}
+     */
+    explain(outcome) {
+      const mission = MISSIONS[index];
+      if (!mission || !meetsGoal(db, mission.check, outcome) || readsData(mission.check, outcome)) return null;
+      return MISSION_MESSAGES.notFromData;
+    },
   };
+}
+
+export const MISSION_MESSAGES = {
+  notFromData:
+    "The result is right, but you typed it. Let SQL find it in the station data: read the table in your query.",
+};
+
+/** True when the query read every table or column the check names in `reads`. */
+function readsData(check, outcome) {
+  if (!check.reads) return true;
+  const reads = outcome.reads ?? [];
+  return check.reads.every((wanted) => {
+    const name = wanted.toLowerCase();
+    return name.includes(".") ? reads.includes(name) : reads.some((read) => read.startsWith(`${name}.`));
+  });
 }
 
 function meetsGoal(db, check, outcome) {

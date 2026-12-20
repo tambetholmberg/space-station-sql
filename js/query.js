@@ -27,8 +27,13 @@ export function createQueryRunner(sqlite3, db) {
     capi.SQLITE_RECURSIVE,
   ]);
   let deniedAction = false;
+  // The table columns the statement reads, as "table.column", while it is compiled.
+  let reads = null;
 
-  function authorize(_userData, action) {
+  function authorize(_userData, action, table, column, _dbName, trigger) {
+    if (action === capi.SQLITE_READ && reads && !trigger && table && column) {
+      reads.add(`${table}.${column}`.toLowerCase());
+    }
     if (allowedActions.has(action)) return capi.SQLITE_OK;
     deniedAction = true;
     return capi.SQLITE_DENY;
@@ -36,7 +41,7 @@ export function createQueryRunner(sqlite3, db) {
 
   /**
    * @param {string} sql
-   * @returns {{ok: true, kind: "rows", columns: string[], rows: unknown[][]}
+   * @returns {{ok: true, kind: "rows", columns: string[], rows: unknown[][], reads: string[]}
    *         | {ok: true, kind: "changes", changes: number}
    *         | {ok: false, error: string}}
    */
@@ -51,12 +56,15 @@ export function createQueryRunner(sqlite3, db) {
         return { ok: false, error: MESSAGES.oneStatement };
       }
 
+      reads = new Set();
       stmt = db.prepare(sql);
+      const columnsRead = [...reads];
+      reads = null;
       if (stmt.columnCount > 0) {
         const columns = stmt.getColumnNames();
         const rows = [];
         while (stmt.step()) rows.push(stmt.get([]));
-        return { ok: true, kind: "rows", columns, rows };
+        return { ok: true, kind: "rows", columns, rows, reads: columnsRead };
       }
 
       stmt.step();
@@ -65,6 +73,7 @@ export function createQueryRunner(sqlite3, db) {
       if (deniedAction) return { ok: false, error: MESSAGES.forbidden };
       return { ok: false, error: cleanErrorMessage(error) };
     } finally {
+      reads = null;
       stmt?.finalize();
       capi.sqlite3_set_authorizer(db.pointer, null, 0);
     }
