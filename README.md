@@ -27,8 +27,19 @@ This section is a draft and will be updated as the game is built.
 
 - **System:** SQLite, official WebAssembly build. It runs in your browser, so every player has their own database.
 - **Version:** SQLite 3.55.0 (`sqlite-wasm-3550000.zip` from [sqlite.org](https://sqlite.org/download.html)). The game shows the version when it starts, and `SELECT sqlite_version();` returns it too.
-- **Game data:** `data/station.sql` creates the station tables. It is separate from the game code, and the rows of game data are added together with the missions.
+- **Game data:** `data/station.sql` creates the station tables and fills them with the starting data. It is separate from the game code. Loading it into an empty database gives the state at the start of the game.
 - **Foreign keys** are turned on, so a row cannot point to a room or item that does not exist.
+
+| Table | Rows at start | Describes |
+| --- | --- | --- |
+| `rooms` | 13 | Rooms and modules on 3 decks, with oxygen level and power |
+| `crew` | 6 | Crew members, their role, status and room |
+| `systems` | 10 | Station systems and whether they are online |
+| `doors` | 13 | Doors, their lock, clearance and keypad code |
+| `items` | 14 | Tools, batteries and keycards in the rooms |
+| `inventory` | 0 | The player's inventory, filled with INSERT |
+| `ai_log` | 11 | VEGA's log messages |
+| `ai_directives` | 6 | VEGA's rules |
 
 ## Missions
 
