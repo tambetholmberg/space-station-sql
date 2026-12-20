@@ -6,6 +6,7 @@ import { renderOutcome } from "./terminal.js";
 import { createMissionTracker, TOTAL_MISSIONS } from "./missions.js";
 import { readSchema, renderSchema } from "./schema.js";
 import { attachAutocomplete } from "./autocomplete.js";
+import { createHud } from "./hud.js";
 
 const status = document.querySelector("#status");
 const editor = document.querySelector("#sql-editor");
@@ -18,6 +19,10 @@ const missionFeedback = document.querySelector("#mission-feedback");
 const restartButton = document.querySelector("#restart-button");
 const resetButton = document.querySelector("#reset-button");
 const schemaPanel = document.querySelector("#schema");
+const hudElements = {
+  mission: document.querySelector("#hud-mission"),
+  crew: document.querySelector("#hud-crew"),
+};
 
 function showMission(missions) {
   const mission = missions.current;
@@ -48,6 +53,7 @@ try {
   const { sqlite3, db, version } = await openStationDatabase();
   const runQuery = createQueryRunner(sqlite3, db);
   const missions = createMissionTracker(db);
+  const hud = createHud(hudElements, db);
 
   // The data at the start of the game and at the start of the current section.
   const gameStart = snapshotDatabase(db);
@@ -59,6 +65,7 @@ try {
     if (outcome.ok && outcome.kind === "changes") renderSchema(schemaPanel, db);
 
     const completed = missions.submit(outcome);
+    hud.update(missions);
     if (!completed) {
       showFeedback(null);
       return;
@@ -78,6 +85,7 @@ try {
     restoreDatabase(db, sectionStart);
     missions.restartSection();
     renderSchema(schemaPanel, db);
+    hud.update(missions);
     result.replaceChildren();
     showMission(missions);
     showFeedback(`Section restarted. The data is back as it was when the ${missions.current.section} section started.`, "info");
@@ -89,6 +97,7 @@ try {
     sectionStart = gameStart;
     missions.reset();
     renderSchema(schemaPanel, db);
+    hud.update(missions);
     result.replaceChildren();
     showMission(missions);
     showFeedback("Game reset. The station data is back at its starting state.", "info");
@@ -108,6 +117,7 @@ try {
 
   showMission(missions);
   renderSchema(schemaPanel, db);
+  hud.update(missions);
   editor.disabled = false;
   runButton.disabled = false;
   restartButton.disabled = false;
