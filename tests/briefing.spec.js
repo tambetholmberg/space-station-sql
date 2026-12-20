@@ -37,6 +37,7 @@ base.test.describe("a new game", () => {
       "SELECT is free.",
       "5% of your suit oxygen",
       "only 2 crew modules",
+      "keypad",
       "admin keycard",
       "20 missions in 5 sections",
       "The game ends when VEGA is shut down.",

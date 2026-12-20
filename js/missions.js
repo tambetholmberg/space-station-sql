@@ -39,27 +39,16 @@ export const MISSIONS = [
   {
     number: 1,
     section: "Cryo Bay",
-    goal: "You are awake, but the station is quiet. See which systems the station has: show everything in the systems table.",
+    goal: "You are awake, but the station is quiet. See which systems the station has: show the name and status of each system.",
     hints: [
       "The station's systems are in the systems table: see the schema panel.",
-      "SELECT * shows every column of a table.",
-      "SELECT * FROM …;",
-    ],
-    check: { match: "exact", sql: "SELECT * FROM systems", reads: ["systems"] },
-  },
-  {
-    number: 2,
-    section: "Cryo Bay",
-    goal: "That is too much to read. Show only the name and status of each system.",
-    hints: [
-      "You need two columns of the systems table: name and status.",
-      "List the columns you want after SELECT, separated by a comma.",
+      "List the columns you want after SELECT, separated by a comma, and the table after FROM.",
       "SELECT …, … FROM systems;",
     ],
     check: { match: "exact", sql: "SELECT name, status FROM systems", reads: ["systems"] },
   },
   {
-    number: 3,
+    number: 2,
     section: "Cryo Bay",
     goal: "Find out which decks the station has. List each deck only once.",
     hints: [
@@ -70,7 +59,7 @@ export const MISSIONS = [
     check: { match: "exact", sql: "SELECT DISTINCT deck FROM rooms", reads: ["rooms.deck"] },
   },
   {
-    number: 4,
+    number: 3,
     section: "Cryo Bay",
     goal: "Something is wrong. Find the systems that are offline.",
     hints: [
@@ -81,7 +70,7 @@ export const MISSIONS = [
     check: { match: "rows", sql: "SELECT id, name FROM systems WHERE status = 'offline'", reads: ["systems"] },
   },
   {
-    number: 5,
+    number: 4,
     section: "Cryo Bay",
     goal: "Your suit warns about the air. Find the rooms with less than 18% oxygen.",
     hints: [
@@ -92,19 +81,19 @@ export const MISSIONS = [
     check: { match: "rows", sql: "SELECT id, name FROM rooms WHERE oxygen_level < 18", reads: ["rooms"] },
   },
   {
-    number: 6,
+    number: 5,
     section: "Corridors",
-    goal: "The doors out of the corridors are locked. Find the code of the door on deck 2 that needs engineer clearance.",
+    goal: "The batteries you need are in Storage, behind a locked door with a keypad. Find the code of the door on deck 1 that needs engineer clearance, and remember it.",
     hints: [
       "The doors table has deck, clearance and code columns.",
       "AND joins two conditions: both must be true.",
       "SELECT code FROM doors WHERE deck = … AND clearance = '…';",
     ],
     // The goal is the code itself, so only the code column identifies the answer.
-    check: { match: "rows", sql: "SELECT code FROM doors WHERE deck = 2 AND clearance = 'engineer'", reads: ["doors.code"] },
+    check: { match: "rows", sql: "SELECT code FROM doors WHERE deck = 1 AND clearance = 'engineer'", reads: ["doors.code"] },
   },
   {
-    number: 7,
+    number: 6,
     section: "Corridors",
     goal: "You need people who can repair the station and treat the injured. Find all medics and engineers in the crew.",
     hints: [
@@ -115,7 +104,7 @@ export const MISSIONS = [
     check: { match: "rows", sql: "SELECT id, name FROM crew WHERE role = 'medic' OR role = 'engineer'", reads: ["crew"] },
   },
   {
-    number: 8,
+    number: 7,
     section: "Corridors",
     goal: "You will need equipment. Find the items that are tools or batteries.",
     hints: [
@@ -126,7 +115,7 @@ export const MISSIONS = [
     check: { match: "rows", sql: "SELECT id, name FROM items WHERE type IN ('tool', 'battery')", reads: ["items"] },
   },
   {
-    number: 9,
+    number: 8,
     section: "Corridors",
     goal: "Why is the crew locked in? Find the messages in VEGA's log that mention LOCKDOWN.",
     hints: [
@@ -135,6 +124,17 @@ export const MISSIONS = [
       "SELECT * FROM ai_log WHERE message LIKE '%…%';",
     ],
     check: { match: "rows", sql: "SELECT id, message FROM ai_log WHERE message LIKE '%LOCKDOWN%'", reads: ["ai_log"] },
+  },
+  {
+    number: 9,
+    section: "Corridors",
+    goal: "Open the Storage door: type the code you found into its keypad. A wrong code is refused, and every try uses oxygen.",
+    hints: [
+      "The doors table has an entered_code column: what you type into a door's keypad. You also need the Storage door's id.",
+      "UPDATE … SET column = value WHERE … changes only the rows you choose. Put the code in single quotes.",
+      "UPDATE doors SET entered_code = '…' WHERE id = …;",
+    ],
+    check: { match: "state", sql: "SELECT locked = 0 FROM doors WHERE id = 3" },
   },
   {
     number: 10,
@@ -182,9 +182,9 @@ export const MISSIONS = [
   {
     number: 13,
     section: "Storage",
-    goal: "The cargo lift needs 250 units of energy. Add up the charge of the 3 batteries you found (items 3, 5 and 8).",
+    goal: "The cargo lift needs 250 units of energy. Add up the charge of the 3 batteries you found in mission 11.",
     hints: [
-      "The 3 batteries are items 3, 5 and 8, and their energy is in the charge column.",
+      "Use the ids of the 3 batteries from mission 11. Their energy is in the charge column.",
       "SUM(column) adds up the values of a column. IN picks the items.",
       "SELECT SUM(charge) FROM items WHERE id IN (…);",
     ],

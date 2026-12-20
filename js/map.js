@@ -1,7 +1,7 @@
 // The station map: every deck with its rooms, their oxygen, doors and crew.
 // It is drawn from the database, so it shows what the player's SQL changed.
 
-/** Oxygen below this level is dangerous (mission 5). */
+/** Oxygen below this level is dangerous (mission 4). */
 const LOW_OXYGEN = 18;
 
 const ROOMS_SQL = `

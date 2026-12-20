@@ -6,19 +6,19 @@ const NOT_FROM_DATA = "The result is right, but you typed it.";
 
 const cases = [
   {
-    mission: 3,
+    mission: 2,
     typed: ["SELECT 1 AS deck UNION SELECT 2 UNION SELECT 3"],
     calculated: ["SELECT DISTINCT deck FROM rooms", "SELECT deck FROM rooms GROUP BY deck"],
     wrong: "SELECT deck FROM rooms",
   },
   {
-    mission: 6,
-    typed: ["SELECT '7316'", "SELECT '7316' AS code FROM doors LIMIT 1"],
+    mission: 5,
+    typed: ["SELECT '5821'", "SELECT '5821' AS code FROM doors LIMIT 1"],
     calculated: [
-      "SELECT code FROM doors WHERE deck = 2 AND clearance = 'engineer'",
-      "SELECT * FROM doors WHERE clearance = 'engineer' AND deck = 2",
+      "SELECT code FROM doors WHERE deck = 1 AND clearance = 'engineer'",
+      "SELECT * FROM doors WHERE clearance = 'engineer' AND deck = 1",
     ],
-    wrong: "SELECT '1234'",
+    wrong: "SELECT code FROM doors WHERE clearance = 'engineer'",
   },
   {
     mission: 12,

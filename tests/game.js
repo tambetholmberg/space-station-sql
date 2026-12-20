@@ -9,16 +9,16 @@ const base = require("@playwright/test");
 function solutions(doors = [7, 9]) {
   return [
     // Cryo Bay
-    "SELECT * FROM systems",
     "SELECT name, status FROM systems",
     "SELECT DISTINCT deck FROM rooms",
     "SELECT * FROM systems WHERE status = 'offline'",
     "SELECT * FROM rooms WHERE oxygen_level < 18",
     // Corridors
-    "SELECT * FROM doors WHERE deck = 2 AND clearance = 'engineer'",
+    "SELECT * FROM doors WHERE deck = 1 AND clearance = 'engineer'",
     "SELECT * FROM crew WHERE role = 'medic' OR role = 'engineer'",
     "SELECT * FROM items WHERE type IN ('tool', 'battery')",
     "SELECT * FROM ai_log WHERE message LIKE '%LOCKDOWN%'",
+    "UPDATE doors SET entered_code = '5821' WHERE id = 3",
     // Storage
     "SELECT * FROM items WHERE type = 'battery' ORDER BY charge DESC",
     "SELECT * FROM items WHERE type = 'battery' ORDER BY charge DESC LIMIT 3",

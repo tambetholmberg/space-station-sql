@@ -24,6 +24,7 @@ This section is a draft and will be updated as the game is built.
 - The game checks the result of your query, so any correct query passes. The result must come from the station data: a query that only types the answer, such as `SELECT 250;`, is not accepted.
 - Stuck? Press **Hint**. Each mission has 3 hints, each one a little more helpful: where the data is, which SQL to use, and finally a query with blanks (`…`) to fill in. Hints are free.
 - Use what your queries tell you. Your suit **oxygen** and the station's **battery energy** are limited, so plan your route and choose carefully which crew modules to open first.
+- **Doors with a keypad** (a door with a `code`) open only when you type their code in: `UPDATE doors SET entered_code = '…' WHERE id = …;`. A wrong code fails with an error, and so does setting `locked = 0` before the code has been typed in. The codes are in the data: find them with SQL.
 - **Crew module doors** can be unlocked only with the admin keycard (item 14) in your inventory. Without it the statement fails with an error. Locking a door again needs no keycard.
 - **Battery energy** is 250 units, the charge of the 3 batteries from mission 13. Each open crew module door uses 125, so you can open only 2 crew modules. A statement that would open a third one fails with an error and changes nothing; locking a door again gives its energy back.
 - **Suit oxygen** starts at 100%. SELECT is free, but every INSERT, UPDATE or DELETE that runs uses 5%, even when it changes no rows. The suit is refilled when a new section starts. If the oxygen runs out, the current section starts again with its starting data and a full suit.
@@ -39,14 +40,14 @@ This section is a draft and will be updated as the game is built.
 - **Version:** SQLite 3.55.0 (`sqlite-wasm-3550000.zip` from [sqlite.org](https://sqlite.org/download.html)). The game shows the version when it starts, and `SELECT sqlite_version();` returns it too.
 - **Game data:** `data/station.sql` creates the station tables and fills them with the starting data. It is separate from the game code. Loading it into an empty database gives the state at the start of the game.
 - **Foreign keys** are turned on, so a row cannot point to a room or item that does not exist.
-- **Triggers:** `crew_module_door_keycard` refuses an UPDATE that would unlock a crew module door without the admin keycard in the inventory, and `crew_module_door_energy` refuses one that would open more crew module doors than the battery energy allows.
+- **Triggers:** `door_keypad_check` refuses a wrong code or a door without a keypad, `door_keypad_open` unlocks a door when its code is typed in, and `door_keypad_lock` refuses to unlock a door with a code before its code has been typed in. `crew_module_door_keycard` refuses an UPDATE that would unlock a crew module door without the admin keycard in the inventory, and `crew_module_door_energy` refuses one that would open more crew module doors than the battery energy allows.
 
 | Table | Rows at start | Describes |
 | --- | --- | --- |
 | `rooms` | 13 | Rooms and modules on 3 decks, with oxygen level and power |
 | `crew` | 6 | Crew members, their role, status and room |
 | `systems` | 10 | Station systems and whether they are online |
-| `doors` | 13 | Doors, their lock, clearance and keypad code |
+| `doors` | 13 | Doors, their lock, clearance, keypad code and the code the player typed in |
 | `items` | 14 | Tools, batteries and keycards in the rooms |
 | `inventory` | 0 | The player's inventory, filled with INSERT |
 | `ai_log` | 11 | VEGA's log messages |
@@ -56,19 +57,19 @@ This section is a draft and will be updated as the game is built.
 
 | # | Section | Task |
 | --- | --- | --- |
-| 1 | Cryo Bay | See which systems the station has |
-| 2 | Cryo Bay | Show only the name and status of each system |
-| 3 | Cryo Bay | Find out which decks the station has |
-| 4 | Cryo Bay | Find the systems that are offline |
-| 5 | Cryo Bay | Find the rooms with less than 18% oxygen |
-| 6 | Corridors | Find the code of the engineer door on deck 2 |
-| 7 | Corridors | Find all medics and engineers |
-| 8 | Corridors | Find the tools and batteries |
-| 9 | Corridors | Find the lockdown messages in VEGA's log |
+| 1 | Cryo Bay | Show the name and status of each system |
+| 2 | Cryo Bay | Find out which decks the station has |
+| 3 | Cryo Bay | Find the systems that are offline |
+| 4 | Cryo Bay | Find the rooms with less than 18% oxygen |
+| 5 | Corridors | Find the code of the Storage door: the engineer door on deck 1 |
+| 6 | Corridors | Find all medics and engineers |
+| 7 | Corridors | Find the tools and batteries |
+| 8 | Corridors | Find the lockdown messages in VEGA's log |
+| 9 | Corridors | Open the Storage door with the code from mission 5 |
 | 10 | Storage | Sort the batteries by charge |
 | 11 | Storage | Find the 3 best batteries for the cargo lift |
 | 12 | Storage | Count the crew members who are locked in |
-| 13 | Storage | Check whether the batteries hold enough energy |
+| 13 | Storage | Check whether the 3 batteries from mission 11 hold enough energy |
 | 14 | Comms | Find each crew member's room and its oxygen level |
 | 15 | Comms | Count the locked-in people in each module |
 | 16 | AI Core | Add the admin keycard to your inventory |
@@ -83,15 +84,15 @@ The numbers follow the assignment's list of required SQL features.
 
 | No. | Feature | Missions |
 | --- | --- | --- |
-| 1 | SELECT | 2, and most later missions |
+| 1 | SELECT | 1, and most later missions |
 | 2 | FROM | 1, and every SELECT and DELETE |
-| 3 | DISTINCT | 3 |
-| 4 | WHERE | 4, 20 |
-| 5 | Comparisons (`=`, `<>`, `<`, `>`, `<=`, `>=`) | 5 |
-| 6 | AND | 6 |
-| 7 | OR | 7 |
-| 8 | IN | 8, 13, 17 |
-| 9 | LIKE | 9 |
+| 3 | DISTINCT | 2 |
+| 4 | WHERE | 3, 9, 20 |
+| 5 | Comparisons (`=`, `<>`, `<`, `>`, `<=`, `>=`) | 4 |
+| 6 | AND | 5 |
+| 7 | OR | 6 |
+| 8 | IN | 7, 13, 17 |
+| 9 | LIKE | 8 |
 | 10 | ORDER BY | 10, 11 |
 | 11 | Limiting rows (`LIMIT`) | 11 |
 | 12 | INNER JOIN | 14, 15 |
@@ -99,7 +100,7 @@ The numbers follow the assignment's list of required SQL features.
 | 14 | SUM | 13 |
 | 15 | GROUP BY | 15 |
 | 16 | INSERT | 16 |
-| 17 | UPDATE | 17, 19 |
+| 17 | UPDATE | 9, 17, 19 |
 | 18 | DELETE | 18, 20 |
 
 ## Project structure

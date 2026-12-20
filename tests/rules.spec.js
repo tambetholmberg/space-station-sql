@@ -45,7 +45,7 @@ test.describe("crew module doors", () => {
   });
 
   test("other doors open without the keycard", async ({ game }) => {
-    expect(await game.run("UPDATE doors SET locked = 0 WHERE id = 3")).toContain("1 row changed");
+    expect(await game.run("UPDATE doors SET entered_code = '5821' WHERE id = 3")).toContain("1 row changed");
     expect(await game.door("Storage")).toBe("Door open");
   });
 
@@ -86,7 +86,7 @@ test.describe("suit oxygen", () => {
   });
 
   test("running out restarts the section", async ({ game }) => {
-    await game.run("SELECT * FROM systems"); // mission 1
+    await game.run("SELECT name, status FROM systems"); // mission 1
     for (let i = 0; i < 15; i++) await game.run("UPDATE rooms SET power = 1 WHERE id = 3");
     expect((await game.hud()).oxygen).toBe("25% low");
     for (let i = 0; i < 5; i++) await game.run("UPDATE rooms SET power = 1 WHERE id = 3");
@@ -95,5 +95,43 @@ test.describe("suit oxygen", () => {
     expect(await game.missionLabel()).toMatch(/^Mission 1 \/ 20 · Cryo Bay$/);
     expect((await game.hud()).oxygen).toBe("100%");
     expect(await game.value("SELECT power FROM rooms WHERE id = 3")).toBe("0");
+  });
+});
+
+test.describe("doors with a keypad", () => {
+  test("open only with their code", async ({ game }) => {
+    expect(await game.run("UPDATE doors SET locked = 0 WHERE id = 3")).toContain("This door has a keypad");
+    expect(await game.run("UPDATE doors SET entered_code = '1234' WHERE id = 3")).toContain("Wrong code");
+    expect(await game.door("Storage")).toBe("Door locked");
+    expect(await game.value("SELECT entered_code IS NULL FROM doors WHERE id = 3")).toBe("1");
+
+    expect(await game.run("UPDATE doors SET entered_code = '5821' WHERE id = 3")).toContain("1 row changed");
+    expect(await game.door("Storage")).toBe("Door open");
+  });
+
+  test("can be locked and opened again once the code is typed in", async ({ game }) => {
+    await game.run("UPDATE doors SET entered_code = '5821' WHERE id = 3");
+    expect(await game.run("UPDATE doors SET locked = 1 WHERE id = 3")).toContain("1 row changed");
+    expect(await game.door("Storage")).toBe("Door locked");
+    expect(await game.run("UPDATE doors SET locked = 0 WHERE id = 3")).toContain("1 row changed");
+    expect(await game.door("Storage")).toBe("Door open");
+  });
+
+  test("doors without a keypad refuse a code", async ({ game }) => {
+    expect(await game.run("UPDATE doors SET entered_code = '5821' WHERE id = 7")).toContain("This door has no keypad.");
+  });
+
+  test("mission 9 is complete when the Storage door opens with its code", async ({ game }) => {
+    const steps = require("./game").solutions();
+    for (const sql of steps.slice(0, 8)) await game.run(sql);
+    expect(await game.missionLabel()).toMatch(/^Mission 9 \/ 20 · Corridors$/);
+    expect(await game.text("#mission-goal")).not.toContain("5821");
+
+    await game.run("UPDATE doors SET entered_code = '1234' WHERE id = 3");
+    expect(await game.missionLabel()).toMatch(/^Mission 9 \/ 20/);
+
+    await game.run("UPDATE doors SET entered_code = '5821' WHERE name = 'Storage Door'");
+    expect(await game.feedback()).toContain("Mission 9 complete. Corridors section complete.");
+    expect(await game.missionLabel()).toMatch(/^Mission 10 \/ 20 · Storage$/);
   });
 });

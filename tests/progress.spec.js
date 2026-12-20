@@ -9,7 +9,7 @@ test("Restart section undoes the changes of the section", async ({ game }) => {
   expect((await game.hud()).oxygen).toBe("95%");
 
   await game.page.click("#restart-button");
-  expect(await game.missionLabel()).toMatch(/^Mission 6 \/ 20 · Corridors$/);
+  expect(await game.missionLabel()).toMatch(/^Mission 5 \/ 20 · Corridors$/);
   expect(await game.value("SELECT power FROM rooms WHERE id = 3")).toBe("0");
   expect((await game.hud()).oxygen).toBe("100%");
 });

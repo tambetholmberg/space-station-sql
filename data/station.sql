@@ -32,7 +32,9 @@ CREATE TABLE doors (
   room_id   INTEGER NOT NULL REFERENCES rooms (id),
   locked    INTEGER NOT NULL DEFAULT 1 CHECK (locked IN (0, 1)),
   clearance TEXT    NOT NULL,
-  code      TEXT
+  code      TEXT,
+  -- The code the player typed into the door's keypad (mission 9).
+  entered_code TEXT
 );
 
 CREATE TABLE items (
@@ -60,6 +62,34 @@ CREATE TABLE ai_directives (
   type      TEXT    NOT NULL CHECK (type IN ('lockdown', 'life_support', 'maintenance')),
   priority  INTEGER NOT NULL
 );
+
+-- Keypads. A door with a code unlocks only when its code is typed in:
+-- UPDATE doors SET entered_code = '…' WHERE id = … (missions 5 and 9).
+-- A wrong code, or a door without a keypad, is refused. Unlocking a door with a
+-- code by setting locked = 0 is refused too, until its code has been typed in.
+CREATE TRIGGER door_keypad_check
+BEFORE UPDATE OF entered_code ON doors
+WHEN NEW.entered_code IS NOT NULL AND NEW.entered_code IS NOT OLD.entered_code
+BEGIN
+  SELECT RAISE(ABORT, 'This door has no keypad.') WHERE OLD.code IS NULL;
+  SELECT RAISE(ABORT, 'Wrong code: the keypad does not accept it, and the door stays locked.')
+  WHERE NEW.entered_code IS NOT OLD.code;
+END;
+
+CREATE TRIGGER door_keypad_open
+AFTER UPDATE OF entered_code ON doors
+WHEN NEW.entered_code = NEW.code AND NEW.locked <> 0
+BEGIN
+  UPDATE doors SET locked = 0 WHERE id = NEW.id;
+END;
+
+CREATE TRIGGER door_keypad_lock
+BEFORE UPDATE OF locked ON doors
+WHEN NEW.locked = 0 AND OLD.locked <> 0
+  AND OLD.code IS NOT NULL AND NEW.entered_code IS NOT OLD.code
+BEGIN
+  SELECT RAISE(ABORT, 'This door has a keypad: type its code into entered_code to open it.');
+END;
 
 -- Door control. Unlocking a crew module door needs the admin keycard (item 14)
 -- in the player's inventory (missions 16-17). Locking a door, and doors that
@@ -92,7 +122,7 @@ END;
 -- Starting data
 -- ---------------------------------------------------------------------------
 
--- 13 rooms on 3 decks. Oxygen below 18% is dangerous (mission 5);
+-- 13 rooms on 3 decks. Oxygen below 18% is dangerous (mission 4);
 -- Comms and the Life Support Plant sit exactly on the limit.
 INSERT INTO rooms (id, name, type, deck, oxygen_level, power) VALUES
   (1,  'Cryo Bay',           'cryo',        1, 21, 1),
@@ -118,7 +148,7 @@ INSERT INTO crew (id, name, role, status, room_id) VALUES
   (5, 'Karl Org',   'engineer',  'locked',  10),
   (6, 'Anu Mets',   'scientist', 'injured', 10);
 
--- 10 systems, 6 of them offline (mission 4).
+-- 10 systems, 6 of them offline (mission 3).
 INSERT INTO systems (id, name, status, room_id) VALUES
   (1,  'Cryo Control',         'online',  1),
   (2,  'Maintenance Terminal', 'online',  1),
@@ -131,8 +161,9 @@ INSERT INTO systems (id, name, status, room_id) VALUES
   (9,  'VEGA Core',            'online',  12),
   (10, 'Life Support',         'offline', 13);
 
--- 13 doors. Only the Workshop door is on deck 2 AND needs engineer clearance (mission 6).
--- The crew module doors have no code: only VEGA, or an UPDATE, can open them.
+-- 13 doors. Only the Storage door is on deck 1 AND needs engineer clearance (mission 5);
+-- the player opens it with its code 5821 (mission 9).
+-- The crew module doors have no code: only VEGA, or an UPDATE with the admin keycard, can open them.
 INSERT INTO doors (id, name, deck, room_id, locked, clearance, code) VALUES
   (1,  'Cryo Bay Door',           1, 1,  0, 'crew',     NULL),
   (2,  'Corridor A Door',         1, 2,  0, 'crew',     NULL),
@@ -168,7 +199,7 @@ INSERT INTO items (id, name, type, room_id, charge) VALUES
 
 -- The player's inventory starts empty: the player fills it with INSERT (mission 16).
 
--- VEGA's log. 5 of the 11 messages mention LOCKDOWN (mission 9).
+-- VEGA's log. 5 of the 11 messages mention LOCKDOWN (mission 8).
 INSERT INTO ai_log (id, time, message) VALUES
   (1,  '2187-03-14 01:58', 'Routine check complete. All systems nominal.'),
   (2,  '2187-03-14 02:03', 'Directive 7 received: protect the crew at all costs.'),
