@@ -20,6 +20,7 @@ This section is a draft and will be updated as the game is built.
 - Write SQL in the editor and press **Ctrl + Enter** to run it. You always see the real result or the database error message.
 - **Autocomplete** suggests keywords, tables and columns as you type. After `table.` it suggests only that table's columns. Press **Tab** or **Enter** to accept a suggestion, or click it. **Arrow Up** and **Arrow Down** choose another suggestion, and **Escape** closes the list.
 - Explore freely: a query that does not meet the goal is never punished.
+- Stuck? Press **Hint**. Each mission has 3 hints, each one a little more helpful: where the data is, which SQL to use, and finally a query with blanks (`…`) to fill in. Hints are free.
 - Use what your queries tell you. Your suit **oxygen** and the station's **battery energy** are limited, so plan your route and choose carefully which crew modules to open first.
 - **Battery energy** is 250 units, the charge of the 3 batteries from mission 13. Each open crew module door uses 125, so you can open only 2 crew modules. A statement that would open a third one fails with an error and changes nothing; locking a door again gives its energy back.
 - **Suit oxygen** starts at 100%. SELECT is free, but every INSERT, UPDATE or DELETE that runs uses 5%, even when it changes no rows. The suit is refilled when a new section starts. If the oxygen runs out, the current section starts again with its starting data and a full suit.

@@ -20,6 +20,8 @@ const missionPanel = document.querySelector("#mission");
 const missionLabel = document.querySelector("#mission-label");
 const missionGoal = document.querySelector("#mission-goal");
 const missionFeedback = document.querySelector("#mission-feedback");
+const missionHints = document.querySelector("#mission-hints");
+const hintButton = document.querySelector("#hint-button");
 const restartButton = document.querySelector("#restart-button");
 const resetButton = document.querySelector("#reset-button");
 const schemaPanel = document.querySelector("#schema");
@@ -31,12 +33,40 @@ const hudElements = {
   energy: document.querySelector("#hud-energy"),
 };
 
+// How many hints of the current mission the player has asked for.
+let hintsShown = 0;
+
+/** Shows the hints asked for so far, and whether the Hint button can give more. */
+function showHints(mission) {
+  const hints = mission?.hints ?? [];
+  missionHints.replaceChildren(
+    ...hints.slice(0, hintsShown).map((hint, i) => {
+      const item = document.createElement("li");
+      // The last hint is a query with blanks, shown as code.
+      if (i === hints.length - 1) {
+        const code = document.createElement("code");
+        code.textContent = hint;
+        item.append(code);
+      } else {
+        item.textContent = hint;
+      }
+      return item;
+    })
+  );
+  missionHints.hidden = hintsShown === 0;
+  const noMore = hintsShown >= hints.length;
+  hintButton.disabled = !mission || noMore;
+  hintButton.textContent = mission && noMore ? "No more hints" : "Hint";
+}
+
 /**
  * @param {ReturnType<typeof createMissionTracker>} missions
  * @param {ReturnType<typeof describeEnding> | null} ending Shown once every mission is complete.
  */
 function showMission(missions, ending = null) {
   const mission = missions.current;
+  hintsShown = 0;
+  showHints(mission);
   if (mission) {
     missionLabel.textContent = `Mission ${mission.number} / ${TOTAL_MISSIONS} · ${mission.section}`;
     missionGoal.textContent = mission.goal;
@@ -171,6 +201,10 @@ try {
   attachAutocomplete(editor, readSchema(db));
 
   runButton.addEventListener("click", run);
+  hintButton.addEventListener("click", () => {
+    hintsShown += 1;
+    showHints(missions.current);
+  });
   restartButton.addEventListener("click", restartSection);
   resetButton.addEventListener("click", resetGame);
   editor.addEventListener("keydown", (event) => {

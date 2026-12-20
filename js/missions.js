@@ -28,42 +28,75 @@ export const SECTION_ROOMS = {
  * - "state": for statements that change the database. After any successful
  *   statement, `sql` must return 1 (true) for the database as it is now.
  * With `ordered: true` the rows must also come in the expected order.
+ *
+ * Each mission has 3 hints, from the least to the most help: where the data is,
+ * which SQL to use, and a query with blanks (…) to fill in, never the answer.
  */
 export const MISSIONS = [
   {
     number: 1,
     section: "Cryo Bay",
     goal: "You are awake, but the station is quiet. See which systems the station has: show everything in the systems table.",
+    hints: [
+      "The station's systems are in the systems table: see the schema panel.",
+      "SELECT * shows every column of a table.",
+      "SELECT * FROM …;",
+    ],
     check: { match: "exact", sql: "SELECT * FROM systems" },
   },
   {
     number: 2,
     section: "Cryo Bay",
     goal: "That is too much to read. Show only the name and status of each system.",
+    hints: [
+      "You need two columns of the systems table: name and status.",
+      "List the columns you want after SELECT, separated by a comma.",
+      "SELECT …, … FROM systems;",
+    ],
     check: { match: "exact", sql: "SELECT name, status FROM systems" },
   },
   {
     number: 3,
     section: "Cryo Bay",
     goal: "Find out which decks the station has. List each deck only once.",
+    hints: [
+      "The deck is a column of the rooms table.",
+      "DISTINCT after SELECT removes repeated values.",
+      "SELECT DISTINCT … FROM rooms;",
+    ],
     check: { match: "exact", sql: "SELECT DISTINCT deck FROM rooms" },
   },
   {
     number: 4,
     section: "Cryo Bay",
     goal: "Something is wrong. Find the systems that are offline.",
+    hints: [
+      "The status column of the systems table says online or offline.",
+      "WHERE keeps only the rows that meet a condition. Put text in single quotes.",
+      "SELECT * FROM systems WHERE status = '…';",
+    ],
     check: { match: "rows", sql: "SELECT id, name FROM systems WHERE status = 'offline'" },
   },
   {
     number: 5,
     section: "Cryo Bay",
     goal: "Your suit warns about the air. Find the rooms with less than 18% oxygen.",
+    hints: [
+      "The rooms table has an oxygen_level column.",
+      "Compare with < in WHERE. A room with exactly 18% is not dangerous.",
+      "SELECT * FROM rooms WHERE oxygen_level … 18;",
+    ],
     check: { match: "rows", sql: "SELECT id, name FROM rooms WHERE oxygen_level < 18" },
   },
   {
     number: 6,
     section: "Corridors",
     goal: "The doors out of the corridors are locked. Find the code of the door on deck 2 that needs engineer clearance.",
+    hints: [
+      "The doors table has deck, clearance and code columns.",
+      "AND joins two conditions: both must be true.",
+      "SELECT code FROM doors WHERE deck = … AND clearance = '…';",
+    ],
     // The goal is the code itself, so only the code column identifies the answer.
     check: { match: "rows", sql: "SELECT code FROM doors WHERE deck = 2 AND clearance = 'engineer'" },
   },
@@ -71,24 +104,44 @@ export const MISSIONS = [
     number: 7,
     section: "Corridors",
     goal: "You need people who can repair the station and treat the injured. Find all medics and engineers in the crew.",
+    hints: [
+      "The role column of the crew table says what each crew member does.",
+      "OR joins two conditions: one of them is enough.",
+      "SELECT * FROM crew WHERE role = 'medic' OR role = '…';",
+    ],
     check: { match: "rows", sql: "SELECT id, name FROM crew WHERE role = 'medic' OR role = 'engineer'" },
   },
   {
     number: 8,
     section: "Corridors",
     goal: "You will need equipment. Find the items that are tools or batteries.",
+    hints: [
+      "The type column of the items table is tool, battery or keycard.",
+      "IN (…) matches any value in a list.",
+      "SELECT * FROM items WHERE type IN ('…', '…');",
+    ],
     check: { match: "rows", sql: "SELECT id, name FROM items WHERE type IN ('tool', 'battery')" },
   },
   {
     number: 9,
     section: "Corridors",
     goal: "Why is the crew locked in? Find the messages in VEGA's log that mention LOCKDOWN.",
+    hints: [
+      "VEGA's log is the ai_log table, and its text is in the message column.",
+      "LIKE compares text with a pattern. % stands for any text, so '%WORD%' finds WORD anywhere.",
+      "SELECT * FROM ai_log WHERE message LIKE '%…%';",
+    ],
     check: { match: "rows", sql: "SELECT id, message FROM ai_log WHERE message LIKE '%LOCKDOWN%'" },
   },
   {
     number: 10,
     section: "Storage",
     goal: "The cargo lift to the upper decks has no power, but Storage is full of batteries. Sort the batteries by charge, from the fullest to the emptiest.",
+    hints: [
+      "Batteries are the items whose type is 'battery'. Their charge is in the charge column.",
+      "ORDER BY sorts the rows. DESC sorts from the largest value to the smallest.",
+      "SELECT * FROM items WHERE type = 'battery' ORDER BY … DESC;",
+    ],
     check: {
       // The sorted charges alone also show the batteries in the right order.
       match: "rows",
@@ -100,6 +153,11 @@ export const MISSIONS = [
     number: 11,
     section: "Storage",
     goal: "The cargo lift has room for only 3 batteries. Find the 3 batteries with the most charge.",
+    hints: [
+      "Start from your query for mission 10.",
+      "LIMIT at the end keeps only the first rows.",
+      "SELECT * FROM items WHERE type = 'battery' ORDER BY charge DESC LIMIT …;",
+    ],
     check: {
       match: "rows",
       sql: "SELECT id, name, charge FROM items WHERE type = 'battery' ORDER BY charge DESC LIMIT 3",
@@ -109,18 +167,33 @@ export const MISSIONS = [
     number: 12,
     section: "Storage",
     goal: "How many people are waiting for you? Count the crew members who are locked in.",
+    hints: [
+      "In the crew table, the status of a locked-in crew member is 'locked'.",
+      "COUNT(*) counts the rows instead of showing them.",
+      "SELECT COUNT(*) FROM crew WHERE status = '…';",
+    ],
     check: { match: "value", sql: "SELECT COUNT(*) FROM crew WHERE status = 'locked'" },
   },
   {
     number: 13,
     section: "Storage",
     goal: "The cargo lift needs 250 units of energy. Add up the charge of the 3 batteries you found (items 3, 5 and 8).",
+    hints: [
+      "The 3 batteries are items 3, 5 and 8, and their energy is in the charge column.",
+      "SUM(column) adds up the values of a column. IN picks the items.",
+      "SELECT SUM(charge) FROM items WHERE id IN (…);",
+    ],
     check: { match: "value", sql: "SELECT SUM(charge) FROM items WHERE id IN (3, 5, 8)" },
   },
   {
     number: 14,
     section: "Comms",
     goal: "The comms console shows only room numbers. Join the crew to their rooms: show each crew member's name, the name of their room and its oxygen level.",
+    hints: [
+      "crew.room_id points to rooms.id: see the arrow in the schema panel.",
+      "INNER JOIN … ON joins the rows of two tables that match. Write table.column when both tables have a column with the same name.",
+      "SELECT crew.name, rooms.name, rooms.oxygen_level FROM crew INNER JOIN rooms ON crew.room_id = …;",
+    ],
     check: {
       match: "values",
       sql: "SELECT crew.name, rooms.name, rooms.oxygen_level FROM crew INNER JOIN rooms ON crew.room_id = rooms.id",
@@ -130,6 +203,11 @@ export const MISSIONS = [
     number: 15,
     section: "Comms",
     goal: "You can open only some of the crew modules. Count the locked-in people in each module, and show each module by its name.",
+    hints: [
+      "Join crew to rooms as in mission 14, and keep only the crew members whose status is 'locked'.",
+      "GROUP BY puts the rows with the same value into one group, and COUNT(*) then counts each group.",
+      "SELECT rooms.name, COUNT(*) FROM crew INNER JOIN rooms ON crew.room_id = rooms.id WHERE crew.status = 'locked' GROUP BY …;",
+    ],
     check: {
       match: "values",
       sql: "SELECT rooms.name, COUNT(*) FROM crew INNER JOIN rooms ON crew.room_id = rooms.id WHERE crew.status = 'locked' GROUP BY rooms.name",
@@ -139,12 +217,22 @@ export const MISSIONS = [
     number: 16,
     section: "AI Core",
     goal: "The AI Core door needs command clearance. The admin keycard (item 14) lies inside: add it to your inventory.",
+    hints: [
+      "Your inventory is the inventory table. Its item_id column points to items.id.",
+      "INSERT INTO table (column) VALUES (value) adds a new row.",
+      "INSERT INTO inventory (item_id) VALUES (…);",
+    ],
     check: { match: "state", sql: "SELECT EXISTS (SELECT 1 FROM inventory WHERE item_id = 14)" },
   },
   {
     number: 17,
     section: "AI Core",
     goal: "With the admin keycard you control the doors, but the batteries hold enough energy for only 2 crew modules. Choose 2 crew modules and unlock their doors.",
+    hints: [
+      "Mission 15 showed how many people are in each module. The door of each module is in the doors table.",
+      "UPDATE table SET column = value WHERE … changes rows. locked = 0 unlocks a door.",
+      "UPDATE doors SET locked = 0 WHERE id IN (…, …);",
+    ],
     check: {
       match: "state",
       sql: "SELECT COUNT(*) = 2 FROM doors WHERE locked = 0 AND room_id IN (SELECT id FROM rooms WHERE type = 'crew_module')",
@@ -154,12 +242,22 @@ export const MISSIONS = [
     number: 18,
     section: "AI Core",
     goal: "VEGA tracks the admin keycard. Remove the used keycard from your inventory.",
+    hints: [
+      "The keycard is the row of the inventory table whose item_id is 14.",
+      "DELETE FROM table WHERE … removes the matching rows. Without WHERE it removes all of them.",
+      "DELETE FROM inventory WHERE item_id = …;",
+    ],
     check: { match: "state", sql: "SELECT NOT EXISTS (SELECT 1 FROM inventory WHERE item_id = 14)" },
   },
   {
     number: 19,
     section: "AI Core",
     goal: "One crew member is injured. Move them to the medbay.",
+    hints: [
+      "The medbay is a room in the rooms table, and the injured crew member's status is 'injured'.",
+      "UPDATE crew SET room_id = … moves a crew member to another room.",
+      "UPDATE crew SET room_id = … WHERE status = 'injured';",
+    ],
     check: {
       match: "state",
       sql: "SELECT EXISTS (SELECT 1 FROM crew INNER JOIN rooms ON crew.room_id = rooms.id WHERE crew.status = 'injured' AND rooms.type = 'medbay')",
@@ -169,6 +267,11 @@ export const MISSIONS = [
     number: 20,
     section: "AI Core",
     goal: "Shut VEGA's lockdown down for good: delete its lockdown directives, but keep the life support directives so the crew can breathe.",
+    hints: [
+      "VEGA's rules are in the ai_directives table. Its type column says what each rule is for.",
+      "DELETE with WHERE removes only the matching rows. Run a SELECT with the same WHERE first to see what you would delete.",
+      "DELETE FROM ai_directives WHERE type = '…';",
+    ],
     check: {
       match: "state",
       sql: "SELECT NOT EXISTS (SELECT 1 FROM ai_directives WHERE type = 'lockdown') AND (SELECT COUNT(*) FROM ai_directives WHERE type = 'life_support') = 2",

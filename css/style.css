@@ -337,6 +337,20 @@ button:disabled {
   line-height: 1.5;
 }
 
+.mission-hints {
+  margin: 0.6rem 0 0;
+  padding-left: 1.25rem;
+  color: var(--warn);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.mission-hints code {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  color: var(--text);
+}
+
 .mission-feedback {
   margin: 0 0 1rem;
   padding: 0.5rem 0.75rem;
