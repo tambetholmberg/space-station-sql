@@ -17,6 +17,11 @@
     <section class="terminal" aria-labelledby="terminal-title">
       <h2 id="terminal-title">Maintenance terminal</h2>
 
+      <div id="mission" class="mission" aria-live="polite" hidden>
+        <p id="mission-label" class="mission-label"></p>
+        <p id="mission-goal" class="mission-goal"></p>
+      </div>
+
       <label class="editor-label" for="sql-editor">SQL</label>
       <textarea id="sql-editor" class="editor" rows="6" spellcheck="false"
                 autocomplete="off" autocapitalize="off"
@@ -26,6 +31,8 @@
         <button id="run-button" type="button" disabled>Run</button>
         <span class="hint">Ctrl + Enter</span>
       </div>
+
+      <p id="mission-feedback" class="mission-feedback" aria-live="polite" hidden></p>
 
       <div id="result" class="result" aria-live="polite"></div>
     </section>
