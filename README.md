@@ -107,10 +107,18 @@ The numbers follow the assignment's list of required SQL features.
 ├── AGENTS.md        Workflow rules for contributors and AI agents
 ├── README.md        This file
 ├── index.html       Game page
+├── package.json     Test commands and the test dependency (Playwright)
+├── playwright.config.js  Test settings: Chromium and the local server
 ├── css/
 │   └── style.css    Styles
 ├── data/
 │   └── station.sql  Station schema and game data
+├── tests/
+│   ├── server.js    Small static file server for the tests and `npm start`
+│   ├── game.js      Test helpers and the solutions of all missions
+│   ├── playthrough.spec.js  Plays all 20 missions
+│   ├── rules.spec.js        Allowed statements, keycard, energy and oxygen
+│   └── progress.spec.js     Restart section, Reset game, saving and hints
 ├── js/
 │   ├── main.js      Game entry point
 │   ├── db.js        Starts SQLite, creates the player's database and saves or restores its data
@@ -139,6 +147,22 @@ python -m http.server 8000
 ```
 
 Then open <http://localhost:8000>.
+
+If you have Node.js, `npm start` serves the game on <http://localhost:8765> without Python.
+
+## Run the tests
+
+The tests play the game in headless Chromium with [Playwright](https://playwright.dev). They need Node.js 18 or newer.
+
+```bash
+npm install
+npx playwright install chromium   # once, downloads the browser
+npm test
+```
+
+`npm test` starts the local server by itself, runs every test in `tests/` and fails if a test fails or the page logs a JavaScript error. Run one file with `npx playwright test tests/rules.spec.js`.
+
+When you change a mission, a rule or the station data, update the tests in the same issue.
 
 ## Development workflow
 

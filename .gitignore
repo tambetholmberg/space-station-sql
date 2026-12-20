@@ -11,3 +11,7 @@ desktop.ini
 # Dependencies and logs
 node_modules/
 *.log
+
+# Test output
+test-results/
+playwright-report/

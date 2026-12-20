@@ -1,0 +1,12 @@
+{
+  "name": "kalev-7",
+  "private": true,
+  "description": "Kalev-7: a browser game for learning SQL on a space station.",
+  "scripts": {
+    "start": "node tests/server.js",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}
