@@ -93,7 +93,9 @@ The numbers follow the assignment's list of required SQL features.
 │   └── station.sql  Station schema and game data
 ├── js/
 │   ├── main.js      Game entry point
-│   └── db.js        Starts SQLite and creates the player's database
+│   ├── db.js        Starts SQLite and creates the player's database
+│   ├── query.js     Runs the player's SQL: one allowed statement at a time
+│   └── terminal.js  Shows query results and error messages
 └── vendor/
     └── sqlite-wasm/ Official SQLite WebAssembly build (see its README.md)
 ```

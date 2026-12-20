@@ -1,7 +1,10 @@
 :root {
   --bg: #0b0f14;
+  --panel: #121922;
+  --border: #243140;
   --text: #d7e1ea;
   --muted: #7d8b99;
+  --accent: #4fb3ff;
   --alert: #ff4d4d;
   --ok: #6fdc8c;
   --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
@@ -14,30 +17,32 @@
 body {
   margin: 0;
   min-height: 100vh;
-  display: grid;
-  place-items: center;
   background: var(--bg);
   color: var(--text);
   font-family: system-ui, sans-serif;
 }
 
-.boot {
-  text-align: center;
+/* Top bar */
+
+.top-bar {
+  display: flex;
+  align-items: baseline;
+  gap: 1.5rem;
+  padding: 0.75rem 1.5rem;
+  border-bottom: 1px solid var(--border);
 }
 
-.boot h1 {
+.top-bar h1 {
   margin: 0;
   font-family: var(--mono);
-  font-size: 3rem;
+  font-size: 1.25rem;
   letter-spacing: 0.2em;
 }
 
-.subtitle {
-  color: var(--muted);
-}
-
 .status {
+  margin: 0;
   font-family: var(--mono);
+  font-size: 0.875rem;
   color: var(--muted);
 }
 
@@ -47,4 +52,134 @@ body {
 
 .status[data-state="error"] {
   color: var(--alert);
+}
+
+/* Layout */
+
+.layout {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+/* Terminal */
+
+.terminal {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.25rem 1.25rem;
+}
+
+.terminal h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.editor-label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.editor {
+  width: 100%;
+  resize: vertical;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.editor:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.editor-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.75rem 0 1rem;
+}
+
+button {
+  padding: 0.5rem 1.25rem;
+  border: 0;
+  border-radius: 6px;
+  background: var(--accent);
+  color: #04121f;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.hint {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* Results */
+
+.result-summary {
+  margin: 0 0 0.5rem;
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.result-error {
+  margin: 0;
+  padding: 0.75rem;
+  border-left: 3px solid var(--alert);
+  background: rgb(255 77 77 / 0.08);
+  font-family: var(--mono);
+  font-size: 0.9rem;
+  white-space: pre-wrap;
+}
+
+.table-wrap {
+  max-height: 420px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.result-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--mono);
+  font-size: 0.85rem;
+}
+
+.result-table th,
+.result-table td {
+  padding: 0.4rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.result-table th {
+  position: sticky;
+  top: 0;
+  background: var(--panel);
+  color: var(--accent);
+}
+
+.result-table .null {
+  color: var(--muted);
+  font-style: italic;
 }

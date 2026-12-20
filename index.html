@@ -8,10 +8,27 @@
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
-  <main class="boot">
+  <header class="top-bar">
     <h1>Kalev-7</h1>
-    <p class="subtitle">A space station SQL game</p>
     <p id="status" class="status">Booting maintenance terminal…</p>
+  </header>
+
+  <main class="layout">
+    <section class="terminal" aria-labelledby="terminal-title">
+      <h2 id="terminal-title">Maintenance terminal</h2>
+
+      <label class="editor-label" for="sql-editor">SQL</label>
+      <textarea id="sql-editor" class="editor" rows="6" spellcheck="false"
+                autocomplete="off" autocapitalize="off"
+                placeholder="SELECT * FROM rooms;" disabled></textarea>
+
+      <div class="editor-actions">
+        <button id="run-button" type="button" disabled>Run</button>
+        <span class="hint">Ctrl + Enter</span>
+      </div>
+
+      <div id="result" class="result" aria-live="polite"></div>
+    </section>
   </main>
 </body>
 </html>

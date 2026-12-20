@@ -28,7 +28,7 @@ function loadSqlite() {
 
 /**
  * Creates a new in-memory database for the player and runs data/station.sql in it.
- * @returns {Promise<{db: object, version: string}>}
+ * @returns {Promise<{sqlite3: object, db: object, version: string}>}
  */
 export async function openStationDatabase() {
   const sqlite3 = await loadSqlite();
@@ -42,7 +42,7 @@ export async function openStationDatabase() {
   }
   db.exec(await response.text());
 
-  return { db, version: sqlite3.version.libVersion };
+  return { sqlite3, db, version: sqlite3.version.libVersion };
 }
 
 /**
