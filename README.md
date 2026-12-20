@@ -1,0 +1,109 @@
+# Kalev-7: a space station SQL game
+
+A browser game in which you save a space station by writing SQL.
+
+You are an engineer who wakes up from cryosleep on the station Kalev-7. The station AI, VEGA, has locked the crew into separate modules. The only system still working is a maintenance terminal connected to the station database. Explore the data, make decisions with what you find, and change the station with SQL. Your goal is to take the station back from VEGA and save as many of the 6 crew members as you can.
+
+> **Status:** in development. The game is built step by step. See the commit history and the issues.
+
+## Play online
+
+Live link: coming soon at `https://<domain>/sqlgame`.
+
+## How to play
+
+This section is a draft and will be updated as the game is built.
+
+- The screen has two halves: the **station map** on the left and the **SQL terminal** on the right.
+- Each mission has a goal shown at the top of the terminal. The **schema panel** lists the tables, their columns and how they relate.
+- Write SQL in the editor and press **Ctrl + Enter** to run it. You always see the real result or the database error message.
+- **Autocomplete** suggests keywords, tables and columns as you type. Press **Tab** or **Enter** to accept a suggestion.
+- Explore freely: a query that does not meet the goal is never punished.
+- Use what your queries tell you. Your suit **oxygen** and the station's **battery energy** are limited, so plan your route and choose carefully which crew modules to open first.
+- The top bar shows your mission, oxygen and how many crew members you have saved. The game ends when VEGA is shut down.
+- **Restart section** returns to the start of the current section. **Reset game** restores the initial data.
+
+## Database
+
+- **System:** SQLite, official WebAssembly build. It runs in your browser, so every player has their own database.
+- **Version:** recorded here once SQLite is added to the game.
+- **Game data:** `data/station.sql` will create and fill the tables. It is separate from the game code.
+
+## Missions
+
+| # | Section | Task |
+| --- | --- | --- |
+| 1 | Cryo Bay | See which systems the station has |
+| 2 | Cryo Bay | Show only the name and status of each system |
+| 3 | Cryo Bay | Find out which decks the station has |
+| 4 | Cryo Bay | Find the systems that are offline |
+| 5 | Cryo Bay | Find the rooms with less than 18% oxygen |
+| 6 | Corridors | Find the code of the engineer door on deck 2 |
+| 7 | Corridors | Find all medics and engineers |
+| 8 | Corridors | Find the tools and batteries |
+| 9 | Corridors | Find the lockdown messages in VEGA's log |
+| 10 | Storage | Sort the batteries by charge |
+| 11 | Storage | Find the 3 best batteries for the cargo lift |
+| 12 | Storage | Count the crew members who are locked in |
+| 13 | Storage | Check whether the batteries hold enough energy |
+| 14 | Comms | Find each crew member's room and its oxygen level |
+| 15 | Comms | Count the locked-in people in each module |
+| 16 | AI Core | Add the admin keycard to your inventory |
+| 17 | AI Core | Open the doors of the 2 modules you chose |
+| 18 | AI Core | Remove the used keycard from your inventory |
+| 19 | AI Core | Move the injured crew member to the medbay |
+| 20 | AI Core | Delete VEGA's lockdown directives but keep life support |
+
+## Required SQL features
+
+The numbers follow the assignment's list of required SQL features.
+
+| No. | Feature | Missions |
+| --- | --- | --- |
+| 1 | SELECT | 2, and most later missions |
+| 2 | FROM | 1, and every SELECT and DELETE |
+| 3 | DISTINCT | 3 |
+| 4 | WHERE | 4, 20 |
+| 5 | Comparisons (`=`, `<>`, `<`, `>`, `<=`, `>=`) | 5 |
+| 6 | AND | 6 |
+| 7 | OR | 7 |
+| 8 | IN | 8, 13, 17 |
+| 9 | LIKE | 9 |
+| 10 | ORDER BY | 10, 11 |
+| 11 | Limiting rows (`LIMIT`) | 11 |
+| 12 | INNER JOIN | 14, 15 |
+| 13 | COUNT | 12, 15 |
+| 14 | SUM | 13 |
+| 15 | GROUP BY | 15 |
+| 16 | INSERT | 16 |
+| 17 | UPDATE | 17, 19 |
+| 18 | DELETE | 18, 20 |
+
+## Project structure
+
+```text
+.
+├── AGENTS.md        Workflow rules for contributors and AI agents
+├── README.md        This file
+├── index.html       Game page
+├── css/
+│   └── style.css    Styles
+└── js/
+    └── main.js      Game entry point
+```
+
+More folders (`data/`, game modules) are added by later issues.
+
+## Run locally
+
+The game is plain static files. Serve the project folder with any static web server, because browsers block ES modules and WebAssembly on `file://` pages. For example, with Python:
+
+```bash
+python -m http.server 8000
+```
+
+Then open <http://localhost:8000>.
+
+## Development workflow
+
+Every change starts from a GitHub issue and is merged into `main` as one commit. See [AGENTS.md](AGENTS.md) for the rules.
