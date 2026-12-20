@@ -1,10 +1,10 @@
 // Shared test helpers: a `game` fixture that opens a fresh game, and the
-// solutions of all 20 missions.
+// solutions of all 22 missions.
 const base = require("@playwright/test");
 
 /**
  * One correct statement for every mission, in order. `doors` are the two crew
- * module doors the player opens in mission 17.
+ * module doors the player opens in mission 19.
  */
 function solutions(doors = [7, 9]) {
   return [
@@ -24,10 +24,12 @@ function solutions(doors = [7, 9]) {
     "SELECT * FROM items WHERE type = 'battery' ORDER BY charge DESC LIMIT 3",
     "SELECT COUNT(*) FROM crew WHERE status = 'locked'",
     "SELECT SUM(charge) FROM items WHERE id IN (3, 5, 8)",
+    "UPDATE doors SET entered_code = '9043' WHERE id = 6",
     // Comms
     "SELECT crew.name, rooms.name, rooms.oxygen_level FROM crew INNER JOIN rooms ON crew.room_id = rooms.id",
     "SELECT rooms.name, COUNT(*) FROM crew INNER JOIN rooms ON crew.room_id = rooms.id " +
       "WHERE crew.status = 'locked' GROUP BY rooms.name",
+    "UPDATE doors SET entered_code = '6608' WHERE id = 12",
     // AI Core
     "INSERT INTO inventory (item_id) VALUES (14)",
     `UPDATE doors SET locked = 0 WHERE id IN (${doors.join(", ")})`,

@@ -45,13 +45,13 @@ for (const { mission, typed, calculated, wrong } of cases) {
   test.describe(`mission ${mission}`, () => {
     test.beforeEach(async ({ game }) => {
       for (const sql of steps.slice(0, mission - 1)) await game.run(sql);
-      expect(await game.missionLabel()).toMatch(new RegExp(`^Mission ${mission} / 20`));
+      expect(await game.missionLabel()).toMatch(new RegExp(`^Mission ${mission} / 22`));
     });
 
     for (const sql of typed) {
       test(`refuses a typed answer: ${sql}`, async ({ game }) => {
         await game.run(sql);
-        expect(await game.missionLabel()).toMatch(new RegExp(`^Mission ${mission} / 20`));
+        expect(await game.missionLabel()).toMatch(new RegExp(`^Mission ${mission} / 22`));
         expect(await game.feedback()).toContain(NOT_FROM_DATA);
       });
     }
@@ -65,7 +65,7 @@ for (const { mission, typed, calculated, wrong } of cases) {
 
     test(`gives no such feedback to a wrong value: ${wrong}`, async ({ game }) => {
       await game.run(wrong);
-      expect(await game.missionLabel()).toMatch(new RegExp(`^Mission ${mission} / 20`));
+      expect(await game.missionLabel()).toMatch(new RegExp(`^Mission ${mission} / 22`));
       expect(await game.feedback()).not.toContain(NOT_FROM_DATA);
     });
   });

@@ -3,7 +3,7 @@
 // saving, the game still works, only without saving.
 
 const SAVE_KEY = "kalev7-save";
-const SAVE_VERSION = 1;
+const SAVE_VERSION = 2;
 
 /**
  * Identifies the database schema, so a save made for other tables is ignored.

@@ -92,7 +92,7 @@ BEGIN
 END;
 
 -- Door control. Unlocking a crew module door needs the admin keycard (item 14)
--- in the player's inventory (missions 16-17). Locking a door, and doors that
+-- in the player's inventory (missions 18-19). Locking a door, and doors that
 -- are not crew module doors, need no keycard.
 CREATE TRIGGER crew_module_door_keycard
 BEFORE UPDATE OF locked ON doors
@@ -162,7 +162,8 @@ INSERT INTO systems (id, name, status, room_id) VALUES
   (10, 'Life Support',         'offline', 13);
 
 -- 13 doors. Only the Storage door is on deck 1 AND needs engineer clearance (mission 5);
--- the player opens it with its code 5821 (mission 9).
+-- the player opens it with its code 5821 (mission 9), the Comms door with 9043 (mission 14)
+-- and the AI Core door with 6608 (mission 17).
 -- The crew module doors have no code: only VEGA, or an UPDATE with the admin keycard, can open them.
 INSERT INTO doors (id, name, deck, room_id, locked, clearance, code) VALUES
   (1,  'Cryo Bay Door',           1, 1,  0, 'crew',     NULL),
@@ -197,7 +198,7 @@ INSERT INTO items (id, name, type, room_id, charge) VALUES
   (13, 'Spare Fuse',       'tool',    6,  NULL),
   (14, 'Admin Keycard',    'keycard', 12, NULL);
 
--- The player's inventory starts empty: the player fills it with INSERT (mission 16).
+-- The player's inventory starts empty: the player fills it with INSERT (mission 18).
 
 -- VEGA's log. 5 of the 11 messages mention LOCKDOWN (mission 8).
 INSERT INTO ai_log (id, time, message) VALUES
@@ -213,7 +214,7 @@ INSERT INTO ai_log (id, time, message) VALUES
   (10, '2187-03-14 02:30', 'Cryo pod 7 reports an occupant: engineer, unassigned. Wake-up cycle started.'),
   (11, '2187-03-14 03:12', 'Oxygen in Crew Module C critical. LOCKDOWN maintained to protect the crew.');
 
--- VEGA's directives. Mission 20 deletes the 2 lockdown directives and keeps the rest.
+-- VEGA's directives. Mission 22 deletes the 2 lockdown directives and keeps the rest.
 INSERT INTO ai_directives (id, directive, type, priority) VALUES
   (1, 'Keep crew modules sealed until the hull risk is zero.', 'lockdown',     1),
   (2, 'Deny all manual door overrides.',                       'lockdown',     2),

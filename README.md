@@ -4,7 +4,7 @@ A browser game in which you save a space station by writing SQL.
 
 You are an engineer who wakes up from cryosleep on the station Kalev-7. The station AI, VEGA, has locked the crew into separate modules. The only system still working is a maintenance terminal connected to the station database. Explore the data, make decisions with what you find, and change the station with SQL. Your goal is to take the station back from VEGA and save as many of the 6 crew members as you can.
 
-> **Status:** complete. All 20 missions can be played from the start to the end. The commit history and the issues show how the game was built, one change at a time.
+> **Status:** complete. All 22 missions can be played from the start to the end. The commit history and the issues show how the game was built, one change at a time.
 
 ## Play online
 
@@ -26,7 +26,7 @@ Live link: `https://<domain>/sqlgame`. The link is added here when the game is p
 - **Crew module doors** can be unlocked only with the admin keycard (item 14) in your inventory. Without it the statement fails with an error. Locking a door again needs no keycard.
 - **Battery energy** is 250 units, the charge of the 3 batteries from mission 13. Each open crew module door uses 125, so you can open only 2 crew modules. A statement that would open a third one fails with an error and changes nothing; locking a door again gives its energy back.
 - **Suit oxygen** starts at 100%. SELECT is free, but every INSERT, UPDATE or DELETE that runs uses 5%, even when it changes no rows. The suit is refilled when a new section starts. If the oxygen runs out, the current section starts again with its starting data and a full suit.
-- The top bar shows your **mission** out of 20, how many of the 6 crew members you have **saved**, your suit **oxygen** and the battery **energy**. A crew member is saved when the door of their crew module is unlocked; the injured crew member counts only once they are in the medbay. The game ends when VEGA is shut down.
+- The top bar shows your **mission** out of 22, how many of the 6 crew members you have **saved**, your suit **oxygen** and the battery **energy**. A crew member is saved when the door of their crew module is unlocked; the injured crew member counts only once they are in the medbay. The game ends when VEGA is shut down.
 - **The ending** depends on how many crew members you saved. The batteries open only 2 crew modules, so the best possible result is 4 of 6: the 2 modules with the most people, and the injured crew member carried to the medbay. The ending tells you whether you reached it, and if not, how many more could have been saved.
 - **Your progress is saved** in the browser after every statement, so you can reload or close the page and continue later. **Reset game** deletes the saved game.
 - **Restart section** returns to the first mission of the current section and undoes your changes to the data since the section started. Changes from earlier sections are kept.
@@ -68,13 +68,15 @@ Live link: `https://<domain>/sqlgame`. The link is added here when the game is p
 | 11 | Storage | Find the 3 best batteries for the cargo lift |
 | 12 | Storage | Count the crew members who are locked in |
 | 13 | Storage | Check whether the 3 batteries from mission 11 hold enough energy |
-| 14 | Comms | Find each crew member's room and its oxygen level |
-| 15 | Comms | Count the locked-in people in each module |
-| 16 | AI Core | Add the admin keycard to your inventory |
-| 17 | AI Core | Open the doors of the 2 modules you chose |
-| 18 | AI Core | Remove the used keycard from your inventory |
-| 19 | AI Core | Move the injured crew member to the medbay |
-| 20 | AI Core | Delete VEGA's lockdown directives but keep life support |
+| 14 | Storage | Open the Comms door with its keypad code |
+| 15 | Comms | Find each crew member's room and its oxygen level |
+| 16 | Comms | Count the locked-in people in each module |
+| 17 | Comms | Open the AI Core door with its keypad code |
+| 18 | AI Core | Add the admin keycard to your inventory |
+| 19 | AI Core | Open the doors of the 2 modules you chose |
+| 20 | AI Core | Remove the used keycard from your inventory |
+| 21 | AI Core | Move the injured crew member to the medbay |
+| 22 | AI Core | Delete VEGA's lockdown directives but keep life support |
 
 ## How missions are checked
 
@@ -94,21 +96,21 @@ The numbers follow the assignment's list of required SQL features.
 | 1 | SELECT | 1, and most later missions |
 | 2 | FROM | 1, and every SELECT and DELETE |
 | 3 | DISTINCT | 2 |
-| 4 | WHERE | 3, 9, 20 |
+| 4 | WHERE | 3, 9, 14, 17, 22 |
 | 5 | Comparisons (`=`, `<>`, `<`, `>`, `<=`, `>=`) | 4 |
 | 6 | AND | 5 |
 | 7 | OR | 6 |
-| 8 | IN | 7, 13, 17 |
+| 8 | IN | 7, 13, 19 |
 | 9 | LIKE | 8 |
 | 10 | ORDER BY | 10, 11 |
 | 11 | Limiting rows (`LIMIT`) | 11 |
-| 12 | INNER JOIN | 14, 15 |
-| 13 | COUNT | 12, 15 |
+| 12 | INNER JOIN | 15, 16 |
+| 13 | COUNT | 12, 16 |
 | 14 | SUM | 13 |
-| 15 | GROUP BY | 15 |
-| 16 | INSERT | 16 |
-| 17 | UPDATE | 9, 17, 19 |
-| 18 | DELETE | 18, 20 |
+| 15 | GROUP BY | 16 |
+| 16 | INSERT | 18 |
+| 17 | UPDATE | 9, 14, 17, 19, 21 |
+| 18 | DELETE | 20, 22 |
 
 ## Project structure
 
@@ -126,7 +128,7 @@ The numbers follow the assignment's list of required SQL features.
 ├── tests/
 │   ├── server.js    Small static file server for the tests and `npm start`
 │   ├── game.js      Test helpers and the solutions of all missions
-│   ├── playthrough.spec.js  Plays all 20 missions
+│   ├── playthrough.spec.js  Plays all 22 missions
 │   ├── briefing.spec.js     The briefing and the How to play button
 │   ├── autocomplete.spec.js Syntax-aware autocomplete
 │   ├── checks.spec.js       Results must come from the station data

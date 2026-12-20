@@ -39,7 +39,7 @@ base.test.describe("a new game", () => {
       "only 2 crew modules",
       "keypad",
       "admin keycard",
-      "20 missions in 5 sections",
+      "22 missions in 5 sections",
       "The game ends when VEGA is shut down.",
       "The ending depends on how many crew members you saved.",
       "Restart section",

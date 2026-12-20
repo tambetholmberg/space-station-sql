@@ -1,7 +1,7 @@
 // The missions and how a query result is checked against a mission goal.
 // A query is checked by its result, not by its text, so any correct query passes.
 
-export const TOTAL_MISSIONS = 20;
+export const TOTAL_MISSIONS = 22;
 
 /** Where the player is on the station map during each section. */
 export const SECTION_ROOMS = {
@@ -192,6 +192,17 @@ export const MISSIONS = [
   },
   {
     number: 14,
+    section: "Storage",
+    goal: "The batteries power the cargo lift, and it takes you up to deck 2. The Comms door is locked: find its keypad code and open it.",
+    hints: [
+      "The doors table has the name and code of every door.",
+      "First find the code with SELECT. Then UPDATE the door's entered_code, as you did in mission 9.",
+      "UPDATE doors SET entered_code = '…' WHERE name = 'Comms Door';",
+    ],
+    check: { match: "state", sql: "SELECT locked = 0 FROM doors WHERE id = 6" },
+  },
+  {
+    number: 15,
     section: "Comms",
     goal: "The comms console shows only room numbers. Join the crew to their rooms: show each crew member's name, the name of their room and its oxygen level.",
     hints: [
@@ -206,11 +217,11 @@ export const MISSIONS = [
     },
   },
   {
-    number: 15,
+    number: 16,
     section: "Comms",
     goal: "You can open only some of the crew modules. Count the locked-in people in each module, and show each module by its name.",
     hints: [
-      "Join crew to rooms as in mission 14, and keep only the crew members whose status is 'locked'.",
+      "Join crew to rooms as in mission 15, and keep only the crew members whose status is 'locked'.",
       "GROUP BY puts the rows with the same value into one group, and COUNT(*) then counts each group.",
       "SELECT rooms.name, COUNT(*) FROM crew INNER JOIN rooms ON crew.room_id = rooms.id WHERE crew.status = 'locked' GROUP BY …;",
     ],
@@ -221,9 +232,20 @@ export const MISSIONS = [
     },
   },
   {
-    number: 16,
+    number: 17,
+    section: "Comms",
+    goal: "You know where the crew is. Now go up to deck 3: the AI Core door is locked. Find its keypad code and open it.",
+    hints: [
+      "The AI Core door is the door of the room called AI Core. The doors table has its code.",
+      "Find the code with SELECT, then type it into entered_code with UPDATE.",
+      "UPDATE doors SET entered_code = '…' WHERE name = '…';",
+    ],
+    check: { match: "state", sql: "SELECT locked = 0 FROM doors WHERE id = 12" },
+  },
+  {
+    number: 18,
     section: "AI Core",
-    goal: "The AI Core door needs command clearance. The admin keycard (item 14) lies inside: add it to your inventory.",
+    goal: "You are in the AI Core. VEGA's admin keycard (item 14) lies here: add it to your inventory.",
     hints: [
       "Your inventory is the inventory table. Its item_id column points to items.id.",
       "INSERT INTO table (column) VALUES (value) adds a new row.",
@@ -232,11 +254,11 @@ export const MISSIONS = [
     check: { match: "state", sql: "SELECT EXISTS (SELECT 1 FROM inventory WHERE item_id = 14)" },
   },
   {
-    number: 17,
+    number: 19,
     section: "AI Core",
     goal: "With the admin keycard you control the doors, but the batteries hold enough energy for only 2 crew modules. Choose 2 crew modules and unlock their doors.",
     hints: [
-      "Mission 15 showed how many people are in each module. The door of each module is in the doors table.",
+      "Mission 16 showed how many people are in each module. The door of each module is in the doors table.",
       "UPDATE table SET column = value WHERE … changes rows. locked = 0 unlocks a door.",
       "UPDATE doors SET locked = 0 WHERE id IN (…, …);",
     ],
@@ -246,7 +268,7 @@ export const MISSIONS = [
     },
   },
   {
-    number: 18,
+    number: 20,
     section: "AI Core",
     goal: "VEGA tracks the admin keycard. Remove the used keycard from your inventory.",
     hints: [
@@ -257,7 +279,7 @@ export const MISSIONS = [
     check: { match: "state", sql: "SELECT NOT EXISTS (SELECT 1 FROM inventory WHERE item_id = 14)" },
   },
   {
-    number: 19,
+    number: 21,
     section: "AI Core",
     goal: "One crew member is injured. Move them to the medbay.",
     hints: [
@@ -271,7 +293,7 @@ export const MISSIONS = [
     },
   },
   {
-    number: 20,
+    number: 22,
     section: "AI Core",
     goal: "Shut VEGA's lockdown down for good: delete its lockdown directives, but keep the life support directives so the crew can breathe.",
     hints: [
