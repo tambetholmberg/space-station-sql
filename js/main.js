@@ -4,6 +4,7 @@ import { openStationDatabase, listTables, snapshotDatabase, restoreDatabase } fr
 import { createQueryRunner } from "./query.js";
 import { renderOutcome } from "./terminal.js";
 import { createMissionTracker, TOTAL_MISSIONS } from "./missions.js";
+import { renderSchema } from "./schema.js";
 
 const status = document.querySelector("#status");
 const editor = document.querySelector("#sql-editor");
@@ -15,6 +16,7 @@ const missionGoal = document.querySelector("#mission-goal");
 const missionFeedback = document.querySelector("#mission-feedback");
 const restartButton = document.querySelector("#restart-button");
 const resetButton = document.querySelector("#reset-button");
+const schemaPanel = document.querySelector("#schema");
 
 function showMission(missions) {
   const mission = missions.current;
@@ -53,6 +55,7 @@ try {
   const run = () => {
     const outcome = runQuery(editor.value);
     renderOutcome(result, outcome);
+    if (outcome.ok && outcome.kind === "changes") renderSchema(schemaPanel, db);
 
     const completed = missions.submit(outcome);
     if (!completed) {
@@ -73,6 +76,7 @@ try {
     if (!confirm("Restart this section? Your changes since the section started will be undone.")) return;
     restoreDatabase(db, sectionStart);
     missions.restartSection();
+    renderSchema(schemaPanel, db);
     result.replaceChildren();
     showMission(missions);
     showFeedback(`Section restarted. The data is back as it was when the ${missions.current.section} section started.`, "info");
@@ -83,6 +87,7 @@ try {
     restoreDatabase(db, gameStart);
     sectionStart = gameStart;
     missions.reset();
+    renderSchema(schemaPanel, db);
     result.replaceChildren();
     showMission(missions);
     showFeedback("Game reset. The station data is back at its starting state.", "info");
@@ -99,6 +104,7 @@ try {
   });
 
   showMission(missions);
+  renderSchema(schemaPanel, db);
   editor.disabled = false;
   runButton.disabled = false;
   restartButton.disabled = false;

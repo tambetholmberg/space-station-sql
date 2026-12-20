@@ -108,6 +108,7 @@ The numbers follow the assignment's list of required SQL features.
 │   ├── db.js        Starts SQLite, creates the player's database and saves or restores its data
 │   ├── query.js     Runs the player's SQL: one allowed statement at a time
 │   ├── missions.js  The missions and how a query result is checked against a goal
+│   ├── schema.js    The schema panel: tables, columns, keys and row counts
 │   └── terminal.js  Shows query results and error messages
 └── vendor/
     └── sqlite-wasm/ Official SQLite WebAssembly build (see its README.md)
