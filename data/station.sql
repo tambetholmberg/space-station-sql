@@ -61,6 +61,21 @@ CREATE TABLE ai_directives (
   priority  INTEGER NOT NULL
 );
 
+-- Battery energy. The 3 batteries from mission 13 hold 250 units, and an open
+-- crew module door uses 125, so at most 2 crew module doors can be open at once.
+-- A statement that would open a third one fails and changes nothing.
+-- js/hud.js shows the energy left and uses the same numbers.
+CREATE TRIGGER crew_module_door_energy
+BEFORE UPDATE OF locked ON doors
+WHEN NEW.locked = 0 AND OLD.locked <> 0
+  AND (SELECT type FROM rooms WHERE id = NEW.room_id) = 'crew_module'
+  AND (SELECT COUNT(*) FROM doors
+       INNER JOIN rooms ON rooms.id = doors.room_id
+       WHERE rooms.type = 'crew_module' AND doors.locked = 0) >= 2
+BEGIN
+  SELECT RAISE(ABORT, 'Not enough battery energy: the batteries hold 250 units and each open crew module door uses 125. Lock another crew module door first.');
+END;
+
 -- ---------------------------------------------------------------------------
 -- Starting data
 -- ---------------------------------------------------------------------------

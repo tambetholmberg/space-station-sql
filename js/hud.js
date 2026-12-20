@@ -1,5 +1,5 @@
-// The indicators in the top bar: the current mission, the saved crew and the
-// suit oxygen.
+// The indicators in the top bar: the current mission, the saved crew, the suit
+// oxygen and the battery energy.
 
 import { TOTAL_MISSIONS } from "./missions.js";
 
@@ -15,6 +15,22 @@ const SAVED_CREW_SQL = `
      OR (crew.status <> 'injured' AND rooms.type = 'crew_module'
          AND EXISTS (SELECT 1 FROM doors WHERE doors.room_id = rooms.id AND doors.locked = 0))`;
 
+/**
+ * The batteries hold 250 units and each open crew module door uses 125. The
+ * trigger crew_module_door_energy in data/station.sql enforces the same numbers.
+ */
+const BATTERY_ENERGY = 250;
+const ENERGY_PER_DOOR = 125;
+const OPEN_MODULE_DOORS_SQL = `
+  SELECT COUNT(*) FROM doors
+  INNER JOIN rooms ON rooms.id = doors.room_id
+  WHERE rooms.type = 'crew_module' AND doors.locked = 0`;
+
+/** @param {object} db */
+export function energyLeft(db) {
+  return Math.max(0, BATTERY_ENERGY - ENERGY_PER_DOOR * db.selectValue(OPEN_MODULE_DOORS_SQL));
+}
+
 /** @param {object} db */
 export function countSavedCrew(db) {
   return db.selectValue(SAVED_CREW_SQL);
@@ -22,7 +38,8 @@ export function countSavedCrew(db) {
 
 /**
  * Creates the top bar indicators.
- * @param {{mission: HTMLElement, crew: HTMLElement, oxygen: HTMLElement}} elements The value elements.
+ * @param {{mission: HTMLElement, crew: HTMLElement, oxygen: HTMLElement, energy: HTMLElement}} elements
+ *   The value elements.
  * @param {object} db
  */
 export function createHud(elements, db) {
@@ -41,6 +58,7 @@ export function createHud(elements, db) {
       elements.crew.textContent = `${countSavedCrew(db)} / ${totalCrew}`;
       elements.oxygen.textContent = `${oxygen.level}%${oxygen.low ? " low" : ""}`;
       elements.oxygen.toggleAttribute("data-low", oxygen.low);
+      elements.energy.textContent = String(energyLeft(db));
     },
   };
 }

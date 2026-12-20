@@ -21,8 +21,9 @@ This section is a draft and will be updated as the game is built.
 - **Autocomplete** suggests keywords, tables and columns as you type. After `table.` it suggests only that table's columns. Press **Tab** or **Enter** to accept a suggestion, or click it. **Arrow Up** and **Arrow Down** choose another suggestion, and **Escape** closes the list.
 - Explore freely: a query that does not meet the goal is never punished.
 - Use what your queries tell you. Your suit **oxygen** and the station's **battery energy** are limited, so plan your route and choose carefully which crew modules to open first.
+- **Battery energy** is 250 units, the charge of the 3 batteries from mission 13. Each open crew module door uses 125, so you can open only 2 crew modules. A statement that would open a third one fails with an error and changes nothing; locking a door again gives its energy back.
 - **Suit oxygen** starts at 100%. SELECT is free, but every INSERT, UPDATE or DELETE that runs uses 5%, even when it changes no rows. The suit is refilled when a new section starts. If the oxygen runs out, the current section starts again with its starting data and a full suit.
-- The top bar shows your **mission** out of 20, how many of the 6 crew members you have **saved** and your suit **oxygen**. A crew member is saved when the door of their crew module is unlocked; the injured crew member counts only once they are in the medbay. The game ends when VEGA is shut down.
+- The top bar shows your **mission** out of 20, how many of the 6 crew members you have **saved**, your suit **oxygen** and the battery **energy**. A crew member is saved when the door of their crew module is unlocked; the injured crew member counts only once they are in the medbay. The game ends when VEGA is shut down.
 - **Restart section** returns to the first mission of the current section and undoes your changes to the data since the section started. Changes from earlier sections are kept.
 - **Reset game** restores the starting data and returns to mission 1. Both buttons ask for confirmation first.
 
@@ -32,6 +33,7 @@ This section is a draft and will be updated as the game is built.
 - **Version:** SQLite 3.55.0 (`sqlite-wasm-3550000.zip` from [sqlite.org](https://sqlite.org/download.html)). The game shows the version when it starts, and `SELECT sqlite_version();` returns it too.
 - **Game data:** `data/station.sql` creates the station tables and fills them with the starting data. It is separate from the game code. Loading it into an empty database gives the state at the start of the game.
 - **Foreign keys** are turned on, so a row cannot point to a room or item that does not exist.
+- **Trigger:** `crew_module_door_energy` refuses an UPDATE that would open more crew module doors than the battery energy allows.
 
 | Table | Rows at start | Describes |
 | --- | --- | --- |
@@ -111,7 +113,7 @@ The numbers follow the assignment's list of required SQL features.
 │   ├── query.js     Runs the player's SQL: one allowed statement at a time
 │   ├── missions.js  The missions and how a query result is checked against a goal
 │   ├── schema.js    The schema panel: tables, columns, keys and row counts
-│   ├── hud.js       The top bar indicators: mission, saved crew and oxygen
+│   ├── hud.js       The top bar indicators: mission, saved crew, oxygen and energy
 │   ├── map.js       The station map: decks, rooms, doors, oxygen and crew
 │   ├── oxygen.js    The suit oxygen rules
 │   ├── terminal.js  Shows query results and error messages

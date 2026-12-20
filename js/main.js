@@ -26,6 +26,7 @@ const hudElements = {
   mission: document.querySelector("#hud-mission"),
   crew: document.querySelector("#hud-crew"),
   oxygen: document.querySelector("#hud-oxygen"),
+  energy: document.querySelector("#hud-energy"),
 };
 
 function showMission(missions) {
