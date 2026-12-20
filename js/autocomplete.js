@@ -1,16 +1,11 @@
 // Autocomplete for the SQL editor: suggests keywords, tables and columns for the
-// word at the cursor. Tab or Enter accepts, the arrow keys move, Escape closes.
+// word at the cursor. It is syntax-aware: it suggests only what fits the SQL at
+// the cursor (see sql-context.js). Tab or Enter accepts, the arrow keys move,
+// Escape closes.
 
-const KEYWORDS = [
-  "SELECT", "DISTINCT", "FROM", "WHERE", "AND", "OR", "NOT", "IN", "LIKE", "BETWEEN",
-  "IS", "NULL", "AS", "ON", "INNER JOIN", "LEFT JOIN", "JOIN", "GROUP BY", "HAVING",
-  "ORDER BY", "ASC", "DESC", "LIMIT", "OFFSET", "INSERT INTO", "VALUES", "UPDATE", "SET",
-  "DELETE FROM", "EXISTS", "CASE", "WHEN", "THEN", "ELSE", "END", "UNION",
-];
+import { whatFitsNext, tablesInStatement, lastStatement } from "./sql-context.js";
+
 const FUNCTIONS = ["COUNT", "SUM", "AVG", "MIN", "MAX", "ROUND", "LENGTH", "UPPER", "LOWER"];
-
-/** After these words a table name is the most likely next word. */
-const TABLE_CONTEXT = /\b(FROM|JOIN|INTO|UPDATE)\s+$/i;
 const MAX_SUGGESTIONS = 8;
 
 /**
@@ -19,6 +14,7 @@ const MAX_SUGGESTIONS = 8;
  */
 export function attachAutocomplete(editor, schema) {
   const tables = schema.map((table) => table.name);
+  const tableNames = new Map(tables.map((name) => [name.toLowerCase(), name]));
   const columnsByTable = new Map(
     schema.map((table) => [table.name.toLowerCase(), table.columns.map((column) => column.name)])
   );
@@ -60,16 +56,30 @@ export function attachAutocomplete(editor, schema) {
       }));
     }
 
-    const keywords = KEYWORDS.filter(matches).map((text) => ({ text, detail: "keyword" }));
-    const functions = FUNCTIONS.filter(matches).map((text) => ({ text, detail: "function" }));
-    const tableItems = tables.filter(matches).map((text) => ({ text, detail: "table" }));
-    const columnItems = [...tablesByColumn.keys()]
-      .filter(matches)
-      .map((text) => ({ text, detail: tablesByColumn.get(text).join(", ") }));
+    const statement = lastStatement(context.before);
+    const fits = whatFitsNext(statement);
+    const rest = editor.value.slice(context.end).split(";")[0];
+    const used = tablesInStatement(statement + context.prefix + rest).filter((name) => columnsByTable.has(name));
 
-    return TABLE_CONTEXT.test(context.before)
-      ? [...tableItems, ...keywords, ...functions, ...columnItems]
-      : [...keywords, ...functions, ...columnItems, ...tableItems];
+    const keywords = fits.keywords.filter(matches).map((text) => ({ text, detail: "keyword" }));
+    const functions = fits.functions ? FUNCTIONS.filter(matches).map((text) => ({ text, detail: "function" })) : [];
+    const tableItems = fits.tables ? tables.filter(matches).map((text) => ({ text, detail: "table" })) : [];
+    let columnItems = [];
+    if (fits.columns && used.length > 0) {
+      // Only the columns of the tables this statement uses.
+      columnItems = [...new Set(used)].flatMap((table) =>
+        columnsByTable
+          .get(table)
+          .filter(matches)
+          .map((text) => ({ text, detail: tableNames.get(table) }))
+      );
+    } else if (fits.columns) {
+      columnItems = [...tablesByColumn.keys()]
+        .filter(matches)
+        .map((text) => ({ text, detail: tablesByColumn.get(text).join(", ") }));
+    }
+
+    return [...columnItems, ...functions, ...keywords, ...tableItems];
   }
 
   function update() {

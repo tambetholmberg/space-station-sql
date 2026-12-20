@@ -19,7 +19,7 @@ This section is a draft and will be updated as the game is built.
 - The **station map** shows the 3 decks and their rooms. Each room shows its oxygen level, whether its door is locked and how many crew members are inside; rooms below 18% oxygen are marked. **You are here** shows where you are. The map is drawn from the database, so it changes when your SQL changes the station.
 - Each mission has a goal shown at the top of the terminal. The **schema panel** lists the tables, their columns and how they relate.
 - Write SQL in the editor and press **Ctrl + Enter** to run it. You always see the real result or the database error message.
-- **Autocomplete** suggests keywords, tables and columns as you type. After `table.` it suggests only that table's columns. Press **Tab** or **Enter** to accept a suggestion, or click it. **Arrow Up** and **Arrow Down** choose another suggestion, and **Escape** closes the list.
+- **Autocomplete** suggests only what fits the SQL syntax at the cursor. A statement starts with `SELECT`, `INSERT INTO`, `UPDATE` or `DELETE FROM`, so `SE` suggests `SELECT` and `FR` suggests nothing. After `FROM` or `JOIN` only tables are suggested; after a table the next clauses (`WHERE`, `INNER JOIN`, `ORDER BY`, …); in a condition the columns of the statement's tables, and after a value the operators (`AND`, `OR`, `LIKE`, …). After `table.` it suggests only that table's columns. Press **Tab** or **Enter** to accept a suggestion, or click it. **Arrow Up** and **Arrow Down** choose another suggestion, and **Escape** closes the list.
 - Explore freely: a query that does not meet the goal is never punished.
 - The game checks the result of your query, so any correct query passes. The result must come from the station data: a query that only types the answer, such as `SELECT 250;`, is not accepted.
 - Stuck? Press **Hint**. Each mission has 3 hints, each one a little more helpful: where the data is, which SQL to use, and finally a query with blanks (`…`) to fill in. Hints are free.
@@ -120,6 +120,7 @@ The numbers follow the assignment's list of required SQL features.
 │   ├── game.js      Test helpers and the solutions of all missions
 │   ├── playthrough.spec.js  Plays all 20 missions
 │   ├── briefing.spec.js     The briefing and the How to play button
+│   ├── autocomplete.spec.js Syntax-aware autocomplete
 │   ├── checks.spec.js       Results must come from the station data
 │   ├── rules.spec.js        Allowed statements, keycard, energy and oxygen
 │   └── progress.spec.js     Restart section, Reset game, saving and hints
@@ -136,7 +137,8 @@ The numbers follow the assignment's list of required SQL features.
 │   ├── save.js      Saves the game in the browser and loads it again
 │   ├── terminal.js  Shows query results and error messages
 │   ├── briefing.js  The briefing dialog with the story and the rules
-│   └── autocomplete.js  Suggests keywords, tables and columns in the editor
+│   ├── autocomplete.js  Suggests keywords, tables and columns in the editor
+│   └── sql-context.js   Works out what fits the SQL syntax at the cursor
 └── vendor/
     └── sqlite-wasm/ Official SQLite WebAssembly build (see its README.md)
 ```
