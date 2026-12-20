@@ -61,6 +61,18 @@ CREATE TABLE ai_directives (
   priority  INTEGER NOT NULL
 );
 
+-- Door control. Unlocking a crew module door needs the admin keycard (item 14)
+-- in the player's inventory (missions 16-17). Locking a door, and doors that
+-- are not crew module doors, need no keycard.
+CREATE TRIGGER crew_module_door_keycard
+BEFORE UPDATE OF locked ON doors
+WHEN NEW.locked = 0 AND OLD.locked <> 0
+  AND (SELECT type FROM rooms WHERE id = NEW.room_id) = 'crew_module'
+  AND NOT EXISTS (SELECT 1 FROM inventory WHERE item_id = 14)
+BEGIN
+  SELECT RAISE(ABORT, 'Access denied: unlocking a crew module door needs the admin keycard (item 14) in your inventory.');
+END;
+
 -- Battery energy. The 3 batteries from mission 13 hold 250 units, and an open
 -- crew module door uses 125, so at most 2 crew module doors can be open at once.
 -- A statement that would open a third one fails and changes nothing.

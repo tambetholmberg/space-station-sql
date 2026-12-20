@@ -22,6 +22,7 @@ This section is a draft and will be updated as the game is built.
 - Explore freely: a query that does not meet the goal is never punished.
 - Stuck? Press **Hint**. Each mission has 3 hints, each one a little more helpful: where the data is, which SQL to use, and finally a query with blanks (`…`) to fill in. Hints are free.
 - Use what your queries tell you. Your suit **oxygen** and the station's **battery energy** are limited, so plan your route and choose carefully which crew modules to open first.
+- **Crew module doors** can be unlocked only with the admin keycard (item 14) in your inventory. Without it the statement fails with an error. Locking a door again needs no keycard.
 - **Battery energy** is 250 units, the charge of the 3 batteries from mission 13. Each open crew module door uses 125, so you can open only 2 crew modules. A statement that would open a third one fails with an error and changes nothing; locking a door again gives its energy back.
 - **Suit oxygen** starts at 100%. SELECT is free, but every INSERT, UPDATE or DELETE that runs uses 5%, even when it changes no rows. The suit is refilled when a new section starts. If the oxygen runs out, the current section starts again with its starting data and a full suit.
 - The top bar shows your **mission** out of 20, how many of the 6 crew members you have **saved**, your suit **oxygen** and the battery **energy**. A crew member is saved when the door of their crew module is unlocked; the injured crew member counts only once they are in the medbay. The game ends when VEGA is shut down.
@@ -36,7 +37,7 @@ This section is a draft and will be updated as the game is built.
 - **Version:** SQLite 3.55.0 (`sqlite-wasm-3550000.zip` from [sqlite.org](https://sqlite.org/download.html)). The game shows the version when it starts, and `SELECT sqlite_version();` returns it too.
 - **Game data:** `data/station.sql` creates the station tables and fills them with the starting data. It is separate from the game code. Loading it into an empty database gives the state at the start of the game.
 - **Foreign keys** are turned on, so a row cannot point to a room or item that does not exist.
-- **Trigger:** `crew_module_door_energy` refuses an UPDATE that would open more crew module doors than the battery energy allows.
+- **Triggers:** `crew_module_door_keycard` refuses an UPDATE that would unlock a crew module door without the admin keycard in the inventory, and `crew_module_door_energy` refuses one that would open more crew module doors than the battery energy allows.
 
 | Table | Rows at start | Describes |
 | --- | --- | --- |
