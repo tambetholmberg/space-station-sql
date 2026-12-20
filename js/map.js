@@ -1,5 +1,8 @@
 // The station map: every deck with its rooms, their oxygen, doors and crew.
 // It is drawn from the database, so it shows what the player's SQL changed.
+// Room names come from the data and stay in English.
+
+import { t } from "./i18n.js";
 
 /** Oxygen below this level is dangerous (mission 4). */
 const LOW_OXYGEN = 18;
@@ -31,7 +34,7 @@ export function renderMap(container, db, playerRoom) {
       section.dataset.deck = String(deck);
       const grid = element("div", "deck-rooms");
       grid.append(...rooms.map((room) => roomTile(room, room.name === playerRoom)));
-      section.append(element("h3", "deck-name", `Deck ${deck}`), grid);
+      section.append(element("h3", "deck-name", t("map.deck", { deck })), grid);
       return section;
     })
   );
@@ -44,22 +47,20 @@ function roomTile(room, here) {
   if (low) tile.dataset.lowOxygen = "";
   if (here) tile.dataset.here = "";
 
-  if (here) tile.append(element("p", "room-here", "You are here"));
+  if (here) tile.append(element("p", "room-here", t("map.here")));
   tile.append(element("p", "room-name", room.name));
 
   const oxygen = element("p", "room-oxygen", `O₂ ${room.oxygen_level}%`);
-  if (low) oxygen.append(" ", element("span", "room-alert", "Low O₂"));
+  if (low) oxygen.append(" ", element("span", "room-alert", t("map.lowOxygen")));
   tile.append(oxygen);
 
   if (room.locked !== null) {
-    const door = element("p", "room-door", room.locked ? "Door locked" : "Door open");
+    const door = element("p", "room-door", t(room.locked ? "map.doorLocked" : "map.doorOpen"));
     door.dataset.door = room.locked ? "locked" : "open";
     tile.append(door);
   }
 
-  let crew = `${room.crew} crew`;
-  if (room.injured > 0) crew += ` (${room.injured} injured)`;
-  const crewLine = element("p", "room-crew", crew);
+  const crewLine = element("p", "room-crew", t("map.crew", { crew: room.crew, injured: room.injured }));
   crewLine.dataset.crew = String(room.crew);
   tile.append(crewLine);
 

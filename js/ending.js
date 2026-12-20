@@ -34,31 +34,46 @@ export function planEndings(db) {
 /**
  * @param {ReturnType<typeof planEndings>} plan
  * @param {number} saved How many crew members are saved at the end.
- * @returns {{kind: "best" | "partial" | "poor", text: string}}
+ * @returns {{kind: "best" | "partial" | "poor", saved: number, text: {en: string, et: string}}}
+ *   The text in English and Estonian. Room names come from the data and stay in English.
  */
 export function describeEnding(plan, saved) {
   const { best, total, largestModule } = plan;
+  const kind = saved >= best ? "best" : saved * 2 >= total ? "partial" : "poor";
+  return { kind, saved, text: { en: englishText(kind, plan, saved), et: estonianText(kind, plan, saved) } };
+}
+
+function englishText(kind, { best, total, largestModule }, saved) {
   const result = `${saved} of ${total} crew members saved.`;
-
-  if (saved >= best) {
-    return {
-      kind: "best",
-      text:
-        `VEGA's lockdown is over: ${result} That is the best possible result. ` +
-        "The batteries could open only 2 crew modules, so no one else could have been saved.",
-    };
+  if (kind === "best") {
+    return (
+      `VEGA's lockdown is over: ${result} That is the best possible result. ` +
+      "The batteries could open only 2 crew modules, so no one else could have been saved."
+    );
   }
-
   const missed = best - saved;
   const hint =
     `${missed} more ${missed === 1 ? "crew member" : "crew members"} could have been saved: ` +
     `${largestModule.name} held ${largestModule.people} people. Reset the game to try again.`;
+  if (kind === "partial") return `VEGA's lockdown is over: ${result} ${hint}`;
+  return `VEGA is shut down, but only ${result} Most of the crew is still locked in. ${hint}`;
+}
 
-  if (saved * 2 >= total) {
-    return { kind: "partial", text: `VEGA's lockdown is over: ${result} ${hint}` };
+function estonianText(kind, { best, total, largestModule }, saved) {
+  const members = (count) => `${count} ${count === 1 ? "meeskonnaliige" : "meeskonnaliiget"}`;
+  if (kind === "best") {
+    return (
+      `VEGA lukustus on läbi: päästetud on ${members(saved)} ${total}-st. See on parim võimalik tulemus. ` +
+      "Akud said avada ainult 2 meeskonnamoodulit, nii et kedagi teist poleks saanud päästa."
+    );
   }
-  return {
-    kind: "poor",
-    text: `VEGA is shut down, but only ${result} Most of the crew is still locked in. ${hint}`,
-  };
+  const missed = best - saved;
+  const hint =
+    `Päästa oleks saanud veel ${missed === 1 ? "1 inimese" : `${missed} inimest`}: ` +
+    `moodulis ${largestModule.name} oli ${largestModule.people} inimest. Proovi uuesti: alusta mängu otsast.`;
+  if (kind === "partial") return `VEGA lukustus on läbi: päästetud on ${members(saved)} ${total}-st. ${hint}`;
+  return (
+    `VEGA on välja lülitatud, kuid päästetud on ainult ${members(saved)} ${total}-st. ` +
+    `Suurem osa meeskonnast on endiselt lukus. ${hint}`
+  );
 }

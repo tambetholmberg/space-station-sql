@@ -13,6 +13,7 @@ Live link: `https://<domain>/sqlgame`. The link is added here when the game is p
 ## How to play
 
 - A new game starts with a **briefing**: the story, your goal, how to play, the rules and how the game ends. Press **Start** or Escape to close it. The **How to play** button in the top bar opens it again at any time.
+- **EN | ET** in the top bar switches the game between English and Estonian: the briefing, missions, hints, feedback, buttons and endings. The choice is remembered; the first visit uses Estonian if the browser language is Estonian, otherwise English. The database stays in English: table and column names, data, room names and SQLite error messages do not change, so the same SQL works in both languages.
 - The screen has the **station map** on the left, the **SQL terminal** in the middle and the **schema panel** on the right. In a narrow window they are stacked.
 - The **station map** shows the 3 decks and their rooms. Each room shows its oxygen level, whether its door is locked and how many crew members are inside; rooms below 18% oxygen are marked. **You are here** shows where you are. The map is drawn from the database, so it changes when your SQL changes the station.
 - Each mission has a goal shown at the top of the terminal. The **schema panel** lists the tables, their columns and how they relate.
@@ -133,9 +134,11 @@ The numbers follow the assignment's list of required SQL features.
 │   ├── autocomplete.spec.js Syntax-aware autocomplete
 │   ├── checks.spec.js       Results must come from the station data
 │   ├── rules.spec.js        Allowed statements, keypads, keycard, energy and oxygen
-│   └── progress.spec.js     Restart section, Reset game, saving and hints
+│   ├── progress.spec.js     Restart section, Reset game, saving and hints
+│   └── language.spec.js     The English/Estonian switch
 ├── js/
 │   ├── main.js      Game entry point
+│   ├── i18n.js      The English and Estonian texts of the game and the language switch
 │   ├── db.js        Starts SQLite, creates the player's database and saves or restores its data
 │   ├── query.js     Runs the player's SQL: one allowed statement at a time
 │   ├── missions.js  The missions and how a query result is checked against a goal

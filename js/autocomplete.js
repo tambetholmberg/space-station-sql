@@ -4,6 +4,7 @@
 // Escape closes.
 
 import { whatFitsNext, tablesInStatement, lastStatement } from "./sql-context.js";
+import { t } from "./i18n.js";
 
 const FUNCTIONS = ["COUNT", "SUM", "AVG", "MIN", "MAX", "ROUND", "LENGTH", "UPPER", "LOWER"];
 const MAX_SUGGESTIONS = 8;
@@ -61,9 +62,9 @@ export function attachAutocomplete(editor, schema) {
     const rest = editor.value.slice(context.end).split(";")[0];
     const used = tablesInStatement(statement + context.prefix + rest).filter((name) => columnsByTable.has(name));
 
-    const keywords = fits.keywords.filter(matches).map((text) => ({ text, detail: "keyword" }));
-    const functions = fits.functions ? FUNCTIONS.filter(matches).map((text) => ({ text, detail: "function" })) : [];
-    const tableItems = fits.tables ? tables.filter(matches).map((text) => ({ text, detail: "table" })) : [];
+    const keywords = fits.keywords.filter(matches).map((text) => ({ text, detail: t("autocomplete.keyword") }));
+    const functions = fits.functions ? FUNCTIONS.filter(matches).map((text) => ({ text, detail: t("autocomplete.function") })) : [];
+    const tableItems = fits.tables ? tables.filter(matches).map((text) => ({ text, detail: t("autocomplete.table") })) : [];
     let columnItems = [];
     if (fits.columns && used.length > 0) {
       // Only the columns of the tables this statement uses.

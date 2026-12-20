@@ -2,6 +2,7 @@
 // oxygen and the battery energy.
 
 import { TOTAL_MISSIONS } from "./missions.js";
+import { t } from "./i18n.js";
 
 /**
  * A crew member is saved when the door of their crew module is unlocked. The
@@ -54,9 +55,9 @@ export function createHud(elements, db) {
     update(missions, oxygen) {
       elements.mission.textContent = missions.current
         ? `${missions.current.number} / ${TOTAL_MISSIONS}`
-        : `${TOTAL_MISSIONS} / ${TOTAL_MISSIONS} complete`;
+        : t("hud.complete", { total: TOTAL_MISSIONS });
       elements.crew.textContent = `${countSavedCrew(db)} / ${totalCrew}`;
-      elements.oxygen.textContent = `${oxygen.level}%${oxygen.low ? " low" : ""}`;
+      elements.oxygen.textContent = `${oxygen.level}%${oxygen.low ? ` ${t("hud.low")}` : ""}`;
       elements.oxygen.toggleAttribute("data-low", oxygen.low);
       elements.energy.textContent = String(energyLeft(db));
     },

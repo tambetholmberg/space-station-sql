@@ -1,6 +1,8 @@
 // The schema panel: every table with its columns, keys and current row count.
 // It reads the schema from the database itself, so it always matches station.sql.
 
+import { t } from "./i18n.js";
+
 /**
  * @param {object} db The player's database (sqlite3.oo1.DB).
  * @returns {{name: string, rowCount: number, columns: {name: string, type: string, pk: boolean, ref: string|null}[]}[]}
@@ -44,7 +46,7 @@ export function renderSchema(container, db) {
       const heading = element("h3", "schema-table-name");
       heading.append(
         element("code", null, table.name),
-        element("span", "schema-row-count", `${table.rowCount} ${table.rowCount === 1 ? "row" : "rows"}`)
+        element("span", "schema-row-count", t("schema.rows", { count: table.rowCount }))
       );
 
       const list = element("ul", "schema-columns");

@@ -12,31 +12,37 @@
     <h1>Kalev-7</h1>
     <p id="status" class="status">Booting maintenance terminal…</p>
     <div class="hud" aria-live="polite">
-      <p class="hud-item">Mission <span id="hud-mission" class="hud-value">–</span></p>
-      <p class="hud-item">Crew saved <span id="hud-crew" class="hud-value">–</span></p>
-      <p class="hud-item">Oxygen <span id="hud-oxygen" class="hud-value">–</span></p>
-      <p class="hud-item">Energy <span id="hud-energy" class="hud-value">–</span></p>
+      <p class="hud-item"><span data-i18n="hud.mission">Mission</span> <span id="hud-mission" class="hud-value">–</span></p>
+      <p class="hud-item"><span data-i18n="hud.crew">Crew saved</span> <span id="hud-crew" class="hud-value">–</span></p>
+      <p class="hud-item"><span data-i18n="hud.oxygen">Oxygen</span> <span id="hud-oxygen" class="hud-value">–</span></p>
+      <p class="hud-item"><span data-i18n="hud.energy">Energy</span> <span id="hud-energy" class="hud-value">–</span></p>
     </div>
     <div class="top-actions">
-      <button id="help-button" class="secondary" type="button" disabled>How to play</button>
-      <button id="restart-button" class="secondary" type="button" disabled>Restart section</button>
-      <button id="reset-button" class="secondary" type="button" disabled>Reset game</button>
+      <div class="language" role="group" aria-label="Language" data-i18n-aria-label="language.label">
+        <button type="button" class="secondary" data-language="en" lang="en" aria-pressed="true"
+                aria-label="English" data-i18n-aria-label="language.en">EN</button>
+        <button type="button" class="secondary" data-language="et" lang="et" aria-pressed="false"
+                aria-label="Estonian" data-i18n-aria-label="language.et">ET</button>
+      </div>
+      <button id="help-button" class="secondary" type="button" disabled data-i18n="button.help">How to play</button>
+      <button id="restart-button" class="secondary" type="button" disabled data-i18n="button.restart">Restart section</button>
+      <button id="reset-button" class="secondary" type="button" disabled data-i18n="button.reset">Reset game</button>
     </div>
   </header>
 
   <main class="layout">
     <aside class="map" aria-labelledby="map-title">
-      <h2 id="map-title">Station map</h2>
+      <h2 id="map-title" data-i18n="panel.map">Station map</h2>
       <div id="map"></div>
     </aside>
 
     <section class="terminal" aria-labelledby="terminal-title">
-      <h2 id="terminal-title">Maintenance terminal</h2>
+      <h2 id="terminal-title" data-i18n="panel.terminal">Maintenance terminal</h2>
 
       <div id="mission" class="mission" aria-live="polite" hidden>
         <p id="mission-label" class="mission-label"></p>
         <p id="mission-goal" class="mission-goal"></p>
-        <ol id="mission-hints" class="mission-hints" aria-label="Hints" hidden></ol>
+        <ol id="mission-hints" class="mission-hints" aria-label="Hints" data-i18n-aria-label="panel.hints" hidden></ol>
       </div>
 
       <label class="editor-label" for="sql-editor">SQL</label>
@@ -47,7 +53,7 @@
       </div>
 
       <div class="editor-actions">
-        <button id="run-button" type="button" disabled>Run</button>
+        <button id="run-button" type="button" disabled data-i18n="button.run">Run</button>
         <button id="hint-button" class="secondary" type="button" disabled>Hint</button>
         <span class="hint">Ctrl + Enter</span>
       </div>
@@ -58,14 +64,16 @@
     </section>
 
     <aside class="schema" aria-labelledby="schema-title">
-      <h2 id="schema-title">Schema</h2>
+      <h2 id="schema-title" data-i18n="panel.schema">Schema</h2>
       <div id="schema"></div>
     </aside>
   </main>
 
   <dialog id="briefing" class="briefing" aria-labelledby="briefing-title">
     <form method="dialog" class="briefing-body">
-      <h2 id="briefing-title" tabindex="-1" autofocus>Briefing: station Kalev-7</h2>
+      <h2 id="briefing-title" tabindex="-1" autofocus data-i18n="briefing.title">Briefing: station Kalev-7</h2>
+
+      <div data-lang="en" lang="en">
 
       <p class="briefing-story">
         You are an engineer, and you have just woken up from cryosleep on the space station Kalev-7.
@@ -109,8 +117,55 @@
         <li>Open this briefing again at any time with <strong>How to play</strong>.</li>
       </ul>
 
+      </div>
+
+      <div data-lang="et" lang="et" hidden>
+      <p class="briefing-story">
+        Oled insener ja ärkasid just krüounest kosmosejaamas Kalev-7.
+        Jaama tehisintellekt <strong>VEGA</strong> on välja kuulutanud lukustuse ja lukustanud
+        <strong>6 meeskonnaliiget</strong> eraldi moodulitesse. Ainus süsteem, mis sulle veel vastab,
+        on jaama andmebaasiga ühendatud hooldusterminal.
+      </p>
+      <p class="briefing-goal">
+        <strong>Sinu eesmärk:</strong> liigu Cryo Bayst AI Core'i, lõpeta VEGA lukustus
+        ja päästa nii palju meeskonnaliikmeid, kui suudad.
+      </p>
+
+      <h3>Kuidas mängida</h3>
+      <ul>
+        <li><strong>Missioon</strong> redaktori kohal ütleb, mida välja selgitada või muuta.</li>
+        <li>Kirjuta redaktorisse SQL ja vajuta <strong>Käivita</strong> või <kbd>Ctrl</kbd> + <kbd>Enter</kbd>.
+          Näed päris tulemust või andmebaasi veateadet. Uuri vabalt: vale päringu eest ei karistata.</li>
+        <li><strong>Skeemi</strong> paneel näitab tabeleid, nende veerge ja seoseid (→).
+          Andmebaas on inglise keeles: tabelite ja veergude nimed, andmed ja andmebaasi veateated.</li>
+        <li><strong>Jaama kaart</strong> näitab tekke, ruume, uksi, hapnikku ja meeskonda. See muutub, kui sinu SQL jaama muudab.</li>
+        <li><strong>Automaatne täiendamine</strong> pakub võtmesõnu, tabeleid ja veerge: <kbd>Tab</kbd> või <kbd>Enter</kbd> võtab pakkumise vastu.</li>
+        <li>Jäid hätta? Vajuta <strong>Vihje</strong>. Igal missioonil on 3 vihjet ja need on tasuta.</li>
+      </ul>
+
+      <h3>Reeglid</h3>
+      <ul>
+        <li><strong>SELECT on tasuta.</strong> Iga INSERT, UPDATE või DELETE kulutab <strong>5% skafandri hapnikust</strong>.
+          Uus osa täidab skafandri uuesti. Kui hapnik saab otsa, algab osa uuesti.</li>
+        <li><strong>Koodilukuga</strong> uksed avanevad ainult oma koodiga. Leia kood andmetest ja trüki see UPDATE-iga sisse.</li>
+        <li>Akudes on <strong>250 ühikut</strong> energiat ja iga avatud meeskonnamooduli uks kulutab 125,
+          nii et saad avada <strong>ainult 2 meeskonnamoodulit</strong>. Vali hoolega.</li>
+        <li>Meeskonnamoodulite uksed avanevad ainult siis, kui sinu inventaris on <strong>administraatori võtmekaart</strong>.</li>
+      </ul>
+
+      <h3>Edenemine ja lõpp</h3>
+      <ul>
+        <li>Mängus on <strong>22 missiooni</strong> 5 osas: Cryo Bay, Corridors, Storage, Comms ja AI Core.
+          Ülemine riba näitab sinu missiooni, päästetud meeskonda, skafandri hapnikku ja akude energiat.</li>
+        <li>Mäng lõpeb, kui VEGA on välja lülitatud. <strong>Lõpp sõltub sellest, mitu meeskonnaliiget sa päästsid.</strong></li>
+        <li>Sinu edenemine salvestatakse brauserisse. <strong>Alusta osa uuesti</strong> tühistab praeguse osa muudatused
+          ja <strong>Alusta mängu otsast</strong> alustab kõike algusest.</li>
+        <li>Selle ülevaate saad igal ajal uuesti avada nupuga <strong>Kuidas mängida</strong>.</li>
+      </ul>
+      </div>
+
       <div class="briefing-actions">
-        <button id="briefing-start" type="submit">Start</button>
+        <button id="briefing-start" type="submit" data-i18n="button.start">Start</button>
       </div>
     </form>
   </dialog>

@@ -12,6 +12,7 @@ import { createOxygen } from "./oxygen.js";
 import { planEndings, describeEnding } from "./ending.js";
 import { schemaFingerprint, saveGame, loadGame, clearSave } from "./save.js";
 import { createBriefing } from "./briefing.js";
+import { t, localized, applyPageTexts, setLanguage, onLanguageChange } from "./i18n.js";
 
 const status = document.querySelector("#status");
 const editor = document.querySelector("#sql-editor");
@@ -38,10 +39,29 @@ const hudElements = {
 
 // How many hints of the current mission the player has asked for.
 let hintsShown = 0;
+// What the status line, the feedback and the result panel show, kept so that a
+// language change can draw them again in the new language.
+let lastStatus = null;
+let lastFeedback = null;
+let lastOutcome = null;
+// Draws the game's panels again; set once the database has started.
+let redrawGame = () => {};
+
+applyPageTexts();
+showStatus(() => t("status.booting"));
+for (const button of document.querySelectorAll("[data-language]")) {
+  button.addEventListener("click", () => setLanguage(button.dataset.language));
+}
+onLanguageChange(() => {
+  applyPageTexts();
+  if (lastStatus) showStatus(lastStatus.render, lastStatus.state);
+  if (lastFeedback) showFeedback(lastFeedback.render, lastFeedback.kind);
+  redrawGame();
+});
 
 /** Shows the hints asked for so far, and whether the Hint button can give more. */
 function showHints(mission) {
-  const hints = mission?.hints ?? [];
+  const hints = localized(mission?.hints) ?? [];
   missionHints.replaceChildren(
     ...hints.slice(0, hintsShown).map((hint, i) => {
       const item = document.createElement("li");
@@ -59,7 +79,7 @@ function showHints(mission) {
   missionHints.hidden = hintsShown === 0;
   const noMore = hintsShown >= hints.length;
   hintButton.disabled = !mission || noMore;
-  hintButton.textContent = mission && noMore ? "No more hints" : "Hint";
+  hintButton.textContent = t(mission && noMore ? "button.noMoreHints" : "button.hint");
 }
 
 /**
@@ -67,31 +87,54 @@ function showHints(mission) {
  * @param {ReturnType<typeof describeEnding> | null} ending Shown once every mission is complete.
  */
 function showMission(missions, ending = null) {
-  const mission = missions.current;
   hintsShown = 0;
+  drawMission(missions, ending);
+}
+
+/** Draws the current mission and the hints shown so far, in the current language. */
+function drawMission(missions, ending = null) {
+  const mission = missions.current;
   showHints(mission);
   if (mission) {
-    missionLabel.textContent = `Mission ${mission.number} / ${TOTAL_MISSIONS} · ${mission.section}`;
-    missionGoal.textContent = mission.goal;
+    missionLabel.textContent = t("mission.label", {
+      number: mission.number,
+      total: TOTAL_MISSIONS,
+      section: mission.section,
+    });
+    missionGoal.textContent = localized(mission.goal);
     delete missionPanel.dataset.ending;
   } else {
-    missionLabel.textContent = "All missions complete";
-    missionGoal.textContent = ending.text;
+    missionLabel.textContent = t("mission.allComplete");
+    missionGoal.textContent = localized(ending.text);
     missionPanel.dataset.ending = ending.kind;
   }
   missionPanel.hidden = false;
 }
 
-/** @param {"success" | "info" | "warning"} kind */
-function showFeedback(text, kind = "success") {
-  missionFeedback.textContent = text ?? "";
+/**
+ * @param {(() => string) | null} render Gives the text in the current language, or null for none.
+ * @param {"success" | "info" | "warning"} kind
+ */
+function showFeedback(render, kind = "success") {
+  lastFeedback = render ? { render, kind } : null;
+  const text = render ? render() : "";
+  missionFeedback.textContent = text;
   missionFeedback.dataset.kind = kind;
   missionFeedback.hidden = !text;
 }
 
-function showStatus(text, state) {
-  status.textContent = text;
-  status.dataset.state = state;
+/** @param {() => string} render Gives the text in the current language. */
+function showStatus(render, state) {
+  lastStatus = { render, state };
+  status.textContent = render();
+  if (state) status.dataset.state = state;
+}
+
+/** Shows a query outcome in the result panel, or clears the panel. */
+function showResult(outcome) {
+  lastOutcome = outcome;
+  if (outcome) renderOutcome(result, outcome);
+  else result.replaceChildren();
 }
 
 try {
@@ -135,14 +178,14 @@ try {
     ending = null;
     renderSchema(schemaPanel, db);
     showStation();
-    result.replaceChildren();
+    showResult(null);
     showMission(missions);
     save();
   };
 
   const run = () => {
     const outcome = runQuery(editor.value);
-    renderOutcome(result, outcome);
+    showResult(outcome);
     if (outcome.ok && outcome.kind === "changes") {
       renderSchema(schemaPanel, db);
       oxygen.spend();
@@ -150,12 +193,14 @@ try {
 
     const note = missions.explain(outcome);
     const completed = missions.submit(outcome);
-    let message = note;
+    let message = note ? () => t(note) : null;
     const kind = note ? "warning" : "success";
     if (completed) {
-      message = `Mission ${completed.number} complete.`;
-      if (missions.current?.section !== completed.section) {
-        message += ` ${completed.section} section complete.`;
+      const { number, section } = completed;
+      const sectionDone = missions.current?.section !== section;
+      message = () =>
+        t("feedback.missionComplete", { number }) + (sectionDone ? ` ${t("feedback.sectionComplete", { section })}` : "");
+      if (sectionDone) {
         if (missions.current) {
           sectionStart = snapshotDatabase(db);
           oxygen.refill();
@@ -169,11 +214,8 @@ try {
     // Out of oxygen: the section starts again. Completing the last mission ends the game instead.
     if (oxygen.empty && missions.current) {
       restoreSection();
-      showFeedback(
-        `Your suit ran out of oxygen. You are back at the start of the ${missions.current.section} section, ` +
-          "the data is as it was then, and your suit is full again.",
-        "warning"
-      );
+      const { section } = missions.current;
+      showFeedback(() => t("feedback.oxygenOut", { section }), "warning");
       return;
     }
 
@@ -183,13 +225,14 @@ try {
   };
 
   const restartSection = () => {
-    if (!confirm("Restart this section? Your changes since the section started will be undone.")) return;
+    if (!confirm(t("confirm.restart"))) return;
     restoreSection();
-    showFeedback(`Section restarted. The data is back as it was when the ${missions.current.section} section started.`, "info");
+    const { section } = missions.current;
+    showFeedback(() => t("feedback.sectionRestarted", { section }), "info");
   };
 
   const resetGame = () => {
-    if (!confirm("Reset the whole game? All your progress and changes will be lost.")) return;
+    if (!confirm(t("confirm.reset"))) return;
     restoreDatabase(db, gameStart);
     sectionStart = gameStart;
     missions.reset();
@@ -198,13 +241,20 @@ try {
     clearSave();
     renderSchema(schemaPanel, db);
     showStation();
-    result.replaceChildren();
+    showResult(null);
     showMission(missions);
-    showFeedback("Game reset. The station data is back at its starting state.", "info");
+    showFeedback(() => t("feedback.gameReset"), "info");
     briefing.open();
   };
 
   attachAutocomplete(editor, readSchema(db));
+
+  redrawGame = () => {
+    drawMission(missions, ending);
+    renderSchema(schemaPanel, db);
+    showStation();
+    if (lastOutcome) renderOutcome(result, lastOutcome);
+  };
 
   runButton.addEventListener("click", run);
   hintButton.addEventListener("click", () => {
@@ -249,12 +299,8 @@ try {
   renderSchema(schemaPanel, db);
   showStation();
   if (loaded) {
-    showFeedback(
-      missions.current
-        ? `Saved game loaded. You continue at mission ${missions.current.number}.`
-        : "Saved game loaded. You have completed every mission.",
-      "info"
-    );
+    const number = missions.current?.number;
+    showFeedback(() => (number ? t("feedback.savedLoaded", { number }) : t("feedback.savedLoadedDone")), "info");
   }
   editor.disabled = false;
   runButton.disabled = false;
@@ -264,10 +310,10 @@ try {
   editor.focus();
 
   const tables = listTables(db);
-  showStatus(`SQLite ${version} ready. ${tables.length} tables loaded.`, "ready");
+  showStatus(() => t("status.ready", { version, tables: tables.length }), "ready");
   // A new game starts with the briefing; a saved game continues straight away.
   if (!loaded) briefing.open();
 } catch (error) {
   console.error(error);
-  showStatus(`The station database failed to start: ${error.message}`, "error");
+  showStatus(() => t("status.failed", { message: error.message }), "error");
 }

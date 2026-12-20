@@ -1,6 +1,8 @@
 // Draws the outcome of a query in the terminal. Values are always set as text,
 // never as HTML, so data cannot inject markup into the page.
 
+import { t } from "./i18n.js";
+
 /**
  * @param {HTMLElement} container
  * @param {ReturnType<ReturnType<typeof import("./query.js").createQueryRunner>>} outcome
@@ -9,16 +11,18 @@ export function renderOutcome(container, outcome) {
   container.replaceChildren();
 
   if (!outcome.ok) {
-    container.append(element("p", "result-error", `Error: ${outcome.error}`));
+    // The game's own messages are translated; the database's own errors stay in English.
+    const message = outcome.message ? t(outcome.message) : outcome.error;
+    container.append(element("p", "result-error", t("result.error", { message })));
     return;
   }
 
   if (outcome.kind === "changes") {
-    container.append(element("p", "result-summary", plural(outcome.changes, "row") + " changed"));
+    container.append(element("p", "result-summary", t("result.changed", { count: outcome.changes })));
     return;
   }
 
-  container.append(element("p", "result-summary", plural(outcome.rows.length, "row")));
+  container.append(element("p", "result-summary", t("result.rows", { count: outcome.rows.length })));
   container.append(resultTable(outcome.columns, outcome.rows));
 }
 
@@ -47,12 +51,8 @@ function resultTable(columns, rows) {
 
 function valueCell(value) {
   if (value === null) return element("td", "null", "NULL");
-  if (value instanceof Uint8Array) return element("td", "null", `[${value.length} bytes]`);
+  if (value instanceof Uint8Array) return element("td", "null", t("result.bytes", { count: value.length }));
   return element("td", null, String(value));
-}
-
-function plural(count, word) {
-  return `${count} ${word}${count === 1 ? "" : "s"}`;
 }
 
 function element(tag, className, text) {

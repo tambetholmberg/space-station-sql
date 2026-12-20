@@ -1,6 +1,7 @@
 // Runs the player's SQL in their database: one statement at a time, and only
 // SELECT, INSERT, UPDATE and DELETE.
 
+/** The terminal's own messages. The game shows them in the player's language (see i18n.js). */
 export const MESSAGES = {
   empty: "Type an SQL statement first.",
   oneStatement: "Run one statement at a time.",
@@ -43,17 +44,18 @@ export function createQueryRunner(sqlite3, db) {
    * @param {string} sql
    * @returns {{ok: true, kind: "rows", columns: string[], rows: unknown[][], reads: string[]}
    *         | {ok: true, kind: "changes", changes: number}
-   *         | {ok: false, error: string}}
+   *         | {ok: false, error: string, message?: string}}
+   *   `message` is the key of the game's own message; without it `error` is the database's own error.
    */
   return function runQuery(sql) {
-    if (!sql.trim()) return { ok: false, error: MESSAGES.empty };
+    if (!sql.trim()) return { ok: false, error: MESSAGES.empty, message: "query.empty" };
 
     deniedAction = false;
     capi.sqlite3_set_authorizer(db.pointer, authorize, 0);
     let stmt;
     try {
       if (countStatements(sqlite3, db, sql) > 1) {
-        return { ok: false, error: MESSAGES.oneStatement };
+        return { ok: false, error: MESSAGES.oneStatement, message: "query.oneStatement" };
       }
 
       reads = new Set();
@@ -70,7 +72,7 @@ export function createQueryRunner(sqlite3, db) {
       stmt.step();
       return { ok: true, kind: "changes", changes: db.changes() };
     } catch (error) {
-      if (deniedAction) return { ok: false, error: MESSAGES.forbidden };
+      if (deniedAction) return { ok: false, error: MESSAGES.forbidden, message: "query.forbidden" };
       return { ok: false, error: cleanErrorMessage(error) };
     } finally {
       reads = null;
