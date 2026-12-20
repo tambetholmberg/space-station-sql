@@ -55,3 +55,51 @@ export function listTables(db) {
     "SELECT name FROM sqlite_schema WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name"
   );
 }
+
+/**
+ * Copies the rows of every game table. The player can change only data, never
+ * the schema, so the rows are the whole state of the game.
+ * @param {object} db
+ * @returns {{name: string, columns: string[], rows: unknown[][]}[]}
+ */
+export function snapshotDatabase(db) {
+  return listTables(db).map((name) => {
+    const columns = [];
+    const rows = db.exec({
+      sql: `SELECT * FROM ${quoteName(name)}`,
+      rowMode: "array",
+      returnValue: "resultRows",
+      columnNames: columns,
+    });
+    return { name, columns, rows };
+  });
+}
+
+/**
+ * Puts the rows of a snapshot back into the database, in one transaction.
+ * Foreign keys are checked only at the end, so the table order does not matter.
+ * @param {object} db
+ * @param {ReturnType<typeof snapshotDatabase>} snapshot
+ */
+export function restoreDatabase(db, snapshot) {
+  db.transaction((tx) => {
+    tx.exec("PRAGMA defer_foreign_keys = ON;");
+    for (const table of snapshot) tx.exec(`DELETE FROM ${quoteName(table.name)}`);
+
+    for (const { name, columns, rows } of snapshot) {
+      if (rows.length === 0) continue;
+      const columnList = columns.map(quoteName).join(", ");
+      const placeholders = columns.map(() => "?").join(", ");
+      const stmt = tx.prepare(`INSERT INTO ${quoteName(name)} (${columnList}) VALUES (${placeholders})`);
+      try {
+        for (const row of rows) stmt.bind(row).stepReset();
+      } finally {
+        stmt.finalize();
+      }
+    }
+  });
+}
+
+function quoteName(name) {
+  return `"${String(name).replaceAll('"', '""')}"`;
+}

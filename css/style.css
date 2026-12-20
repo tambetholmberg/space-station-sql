@@ -46,6 +46,13 @@ body {
   color: var(--muted);
 }
 
+.top-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-left: auto;
+  align-self: center;
+}
+
 .status[data-state="ready"] {
   color: var(--ok);
 }
@@ -119,6 +126,18 @@ button {
   color: #04121f;
   font-weight: 600;
   cursor: pointer;
+}
+
+button.secondary {
+  padding: 0.35rem 0.9rem;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  font-weight: 500;
+}
+
+button.secondary:hover:not(:disabled) {
+  border-color: var(--accent);
 }
 
 button:disabled {
@@ -215,4 +234,10 @@ button:disabled {
   color: var(--ok);
   font-family: var(--mono);
   font-size: 0.9rem;
+}
+
+.mission-feedback[data-kind="info"] {
+  border-left-color: var(--accent);
+  background: rgb(79 179 255 / 0.08);
+  color: var(--accent);
 }

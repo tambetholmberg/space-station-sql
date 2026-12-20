@@ -178,6 +178,17 @@ export function createMissionTracker(db) {
       return MISSIONS[index] ?? null;
     },
 
+    /** Goes back to the first mission of the current section. */
+    restartSection() {
+      const { section } = MISSIONS[index] ?? MISSIONS[MISSIONS.length - 1];
+      index = MISSIONS.findIndex((mission) => mission.section === section);
+    },
+
+    /** Goes back to mission 1. */
+    reset() {
+      index = 0;
+    },
+
     /**
      * Checks an outcome from the query runner. If it meets the current goal,
      * moves on to the next mission and returns the completed mission.

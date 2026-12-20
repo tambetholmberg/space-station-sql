@@ -21,7 +21,8 @@ This section is a draft and will be updated as the game is built.
 - Explore freely: a query that does not meet the goal is never punished.
 - Use what your queries tell you. Your suit **oxygen** and the station's **battery energy** are limited, so plan your route and choose carefully which crew modules to open first.
 - The top bar shows your mission, oxygen and how many crew members you have saved. The game ends when VEGA is shut down.
-- **Restart section** returns to the start of the current section. **Reset game** restores the initial data.
+- **Restart section** returns to the first mission of the current section and undoes your changes to the data since the section started. Changes from earlier sections are kept.
+- **Reset game** restores the starting data and returns to mission 1. Both buttons ask for confirmation first.
 
 ## Database
 
@@ -104,7 +105,7 @@ The numbers follow the assignment's list of required SQL features.
 │   └── station.sql  Station schema and game data
 ├── js/
 │   ├── main.js      Game entry point
-│   ├── db.js        Starts SQLite and creates the player's database
+│   ├── db.js        Starts SQLite, creates the player's database and saves or restores its data
 │   ├── query.js     Runs the player's SQL: one allowed statement at a time
 │   ├── missions.js  The missions and how a query result is checked against a goal
 │   └── terminal.js  Shows query results and error messages

@@ -1,6 +1,6 @@
 // Game entry point.
 
-import { openStationDatabase, listTables } from "./db.js";
+import { openStationDatabase, listTables, snapshotDatabase, restoreDatabase } from "./db.js";
 import { createQueryRunner } from "./query.js";
 import { renderOutcome } from "./terminal.js";
 import { createMissionTracker, TOTAL_MISSIONS } from "./missions.js";
@@ -13,6 +13,8 @@ const missionPanel = document.querySelector("#mission");
 const missionLabel = document.querySelector("#mission-label");
 const missionGoal = document.querySelector("#mission-goal");
 const missionFeedback = document.querySelector("#mission-feedback");
+const restartButton = document.querySelector("#restart-button");
+const resetButton = document.querySelector("#reset-button");
 
 function showMission(missions) {
   const mission = missions.current;
@@ -27,8 +29,10 @@ function showMission(missions) {
   missionPanel.hidden = false;
 }
 
-function showFeedback(text) {
+/** @param {"success" | "info"} kind */
+function showFeedback(text, kind = "success") {
   missionFeedback.textContent = text ?? "";
+  missionFeedback.dataset.kind = kind;
   missionFeedback.hidden = !text;
 }
 
@@ -41,6 +45,10 @@ try {
   const { sqlite3, db, version } = await openStationDatabase();
   const runQuery = createQueryRunner(sqlite3, db);
   const missions = createMissionTracker(db);
+
+  // The data at the start of the game and at the start of the current section.
+  const gameStart = snapshotDatabase(db);
+  let sectionStart = gameStart;
 
   const run = () => {
     const outcome = runQuery(editor.value);
@@ -55,12 +63,34 @@ try {
     let message = `Mission ${completed.number} complete.`;
     if (missions.current?.section !== completed.section) {
       message += ` ${completed.section} section complete.`;
+      if (missions.current) sectionStart = snapshotDatabase(db);
     }
     showFeedback(message);
     showMission(missions);
   };
 
+  const restartSection = () => {
+    if (!confirm("Restart this section? Your changes since the section started will be undone.")) return;
+    restoreDatabase(db, sectionStart);
+    missions.restartSection();
+    result.replaceChildren();
+    showMission(missions);
+    showFeedback(`Section restarted. The data is back as it was when the ${missions.current.section} section started.`, "info");
+  };
+
+  const resetGame = () => {
+    if (!confirm("Reset the whole game? All your progress and changes will be lost.")) return;
+    restoreDatabase(db, gameStart);
+    sectionStart = gameStart;
+    missions.reset();
+    result.replaceChildren();
+    showMission(missions);
+    showFeedback("Game reset. The station data is back at its starting state.", "info");
+  };
+
   runButton.addEventListener("click", run);
+  restartButton.addEventListener("click", restartSection);
+  resetButton.addEventListener("click", resetGame);
   editor.addEventListener("keydown", (event) => {
     if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
       event.preventDefault();
@@ -71,6 +101,8 @@ try {
   showMission(missions);
   editor.disabled = false;
   runButton.disabled = false;
+  restartButton.disabled = false;
+  resetButton.disabled = false;
   editor.focus();
 
   const tables = listTables(db);
