@@ -8,7 +8,7 @@ You are an engineer who wakes up from cryosleep on the station Kalev-7. The stat
 
 ## Play online
 
-Live link: `https://<domain>/sqlgame`. The link is added here when the game is published (see [Publish](#publish)).
+Play the game at **<https://tambetholmberg.dev/sqlgame/>**. It runs in the browser and needs no installation.
 
 ## How to play
 
