@@ -25,6 +25,7 @@ This section is a draft and will be updated as the game is built.
 - **Suit oxygen** starts at 100%. SELECT is free, but every INSERT, UPDATE or DELETE that runs uses 5%, even when it changes no rows. The suit is refilled when a new section starts. If the oxygen runs out, the current section starts again with its starting data and a full suit.
 - The top bar shows your **mission** out of 20, how many of the 6 crew members you have **saved**, your suit **oxygen** and the battery **energy**. A crew member is saved when the door of their crew module is unlocked; the injured crew member counts only once they are in the medbay. The game ends when VEGA is shut down.
 - **The ending** depends on how many crew members you saved. The batteries open only 2 crew modules, so the best possible result is 4 of 6: the 2 modules with the most people, and the injured crew member carried to the medbay. The ending tells you whether you reached it, and if not, how many more could have been saved.
+- **Your progress is saved** in the browser after every statement, so you can reload or close the page and continue later. **Reset game** deletes the saved game.
 - **Restart section** returns to the first mission of the current section and undoes your changes to the data since the section started. Changes from earlier sections are kept.
 - **Reset game** restores the starting data and returns to mission 1. Both buttons ask for confirmation first.
 
@@ -118,6 +119,7 @@ The numbers follow the assignment's list of required SQL features.
 │   ├── map.js       The station map: decks, rooms, doors, oxygen and crew
 │   ├── oxygen.js    The suit oxygen rules
 │   ├── ending.js    The ending, chosen by how many crew members were saved
+│   ├── save.js      Saves the game in the browser and loads it again
 │   ├── terminal.js  Shows query results and error messages
 │   └── autocomplete.js  Suggests keywords, tables and columns in the editor
 └── vendor/

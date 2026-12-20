@@ -27,5 +27,9 @@ export function createOxygen() {
     refill() {
       level = OXYGEN_FULL;
     },
+    /** Continues a saved game with its oxygen level. */
+    restore(savedLevel) {
+      if (Number.isFinite(savedLevel)) level = Math.min(OXYGEN_FULL, Math.max(0, savedLevel));
+    },
   };
 }

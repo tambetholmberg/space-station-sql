@@ -10,6 +10,7 @@ import { createHud, countSavedCrew } from "./hud.js";
 import { renderMap } from "./map.js";
 import { createOxygen } from "./oxygen.js";
 import { planEndings, describeEnding } from "./ending.js";
+import { schemaFingerprint, saveGame, loadGame, clearSave } from "./save.js";
 
 const status = document.querySelector("#status");
 const editor = document.querySelector("#sql-editor");
@@ -77,16 +78,33 @@ try {
   // The data at the start of the game and at the start of the current section.
   const gameStart = snapshotDatabase(db);
   let sectionStart = gameStart;
+  // The ending, once every mission is complete.
+  let ending = null;
+
+  const fingerprint = schemaFingerprint(db);
+  const save = () =>
+    saveGame(
+      {
+        mission: missions.index,
+        oxygen: oxygen.level,
+        data: snapshotDatabase(db),
+        sectionStart,
+        ending,
+      },
+      fingerprint
+    );
 
   /** Goes back to the start of the current section, with its data and a full suit. */
   const restoreSection = () => {
     restoreDatabase(db, sectionStart);
     missions.restartSection();
     oxygen.refill();
+    ending = null;
     renderSchema(schemaPanel, db);
     showStation();
     result.replaceChildren();
     showMission(missions);
+    save();
   };
 
   const run = () => {
@@ -109,7 +127,8 @@ try {
         }
       }
       // The ending is decided when the last mission is complete, and then stays.
-      showMission(missions, missions.current ? null : describeEnding(endings, countSavedCrew(db)));
+      if (!missions.current) ending = describeEnding(endings, countSavedCrew(db));
+      showMission(missions, ending);
     }
 
     // Out of oxygen: the section starts again. Completing the last mission ends the game instead.
@@ -125,6 +144,7 @@ try {
 
     showStation();
     showFeedback(message);
+    save();
   };
 
   const restartSection = () => {
@@ -139,6 +159,8 @@ try {
     sectionStart = gameStart;
     missions.reset();
     oxygen.refill();
+    ending = null;
+    clearSave();
     renderSchema(schemaPanel, db);
     showStation();
     result.replaceChildren();
@@ -158,9 +180,41 @@ try {
     }
   });
 
-  showMission(missions);
+  // Continue a saved game, if there is one that fits this database.
+  const saved = loadGame(fingerprint);
+  let loaded = false;
+  if (saved) {
+    try {
+      restoreDatabase(db, saved.data);
+      sectionStart = saved.sectionStart;
+      missions.restore(saved.mission);
+      oxygen.restore(saved.oxygen);
+      ending = saved.ending ?? null;
+      if (!missions.current && !ending) ending = describeEnding(endings, countSavedCrew(db));
+      loaded = true;
+    } catch (error) {
+      // A save that does not fit the tables is dropped, and the game starts over.
+      console.warn("The saved game could not be loaded:", error);
+      restoreDatabase(db, gameStart);
+      sectionStart = gameStart;
+      missions.reset();
+      oxygen.refill();
+      ending = null;
+      clearSave();
+    }
+  }
+
+  showMission(missions, ending);
   renderSchema(schemaPanel, db);
   showStation();
+  if (loaded) {
+    showFeedback(
+      missions.current
+        ? `Saved game loaded. You continue at mission ${missions.current.number}.`
+        : "Saved game loaded. You have completed every mission.",
+      "info"
+    );
+  }
   editor.disabled = false;
   runButton.disabled = false;
   restartButton.disabled = false;

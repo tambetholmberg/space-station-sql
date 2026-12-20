@@ -194,6 +194,18 @@ export function createMissionTracker(db) {
       return (MISSIONS[index] ?? MISSIONS[MISSIONS.length - 1]).section;
     },
 
+    /** The position of the current mission in MISSIONS, for saving. */
+    get index() {
+      return index;
+    },
+
+    /** Continues a saved game at a mission position. */
+    restore(savedIndex) {
+      if (Number.isInteger(savedIndex) && savedIndex >= 0 && savedIndex <= MISSIONS.length) {
+        index = savedIndex;
+      }
+    },
+
     /** Goes back to the first mission of the current section. */
     restartSection() {
       const { section } = this;
