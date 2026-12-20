@@ -16,8 +16,10 @@ export const SECTION_ROOMS = {
  * How a mission is checked:
  * - "exact": the result has the same columns (in any order) and the same rows
  *   (in any order) as the expected query.
- * - "key": the result has the `key` column, and its values are the same as the
- *   expected query's values (in any order). Other columns are free.
+ * - "rows": the result finds the expected rows. Each column of the expected
+ *   query identifies the rows (such as `id` or `name`). The result passes when
+ *   one of its columns, whatever its name, holds exactly the values of one of
+ *   those columns (in any order). Other columns are free.
  * - "value": the result is one row with one value, the same as the expected
  *   query's value. The column name is free, so an alias is fine.
  * - "values": the result has the expected number of rows, and some of its
@@ -50,47 +52,48 @@ export const MISSIONS = [
     number: 4,
     section: "Cryo Bay",
     goal: "Something is wrong. Find the systems that are offline.",
-    check: { match: "key", key: "name", sql: "SELECT name FROM systems WHERE status = 'offline'" },
+    check: { match: "rows", sql: "SELECT id, name FROM systems WHERE status = 'offline'" },
   },
   {
     number: 5,
     section: "Cryo Bay",
     goal: "Your suit warns about the air. Find the rooms with less than 18% oxygen.",
-    check: { match: "key", key: "name", sql: "SELECT name FROM rooms WHERE oxygen_level < 18" },
+    check: { match: "rows", sql: "SELECT id, name FROM rooms WHERE oxygen_level < 18" },
   },
   {
     number: 6,
     section: "Corridors",
     goal: "The doors out of the corridors are locked. Find the code of the door on deck 2 that needs engineer clearance.",
-    check: { match: "key", key: "code", sql: "SELECT code FROM doors WHERE deck = 2 AND clearance = 'engineer'" },
+    // The goal is the code itself, so only the code column identifies the answer.
+    check: { match: "rows", sql: "SELECT code FROM doors WHERE deck = 2 AND clearance = 'engineer'" },
   },
   {
     number: 7,
     section: "Corridors",
     goal: "You need people who can repair the station and treat the injured. Find all medics and engineers in the crew.",
-    check: { match: "key", key: "name", sql: "SELECT name FROM crew WHERE role = 'medic' OR role = 'engineer'" },
+    check: { match: "rows", sql: "SELECT id, name FROM crew WHERE role = 'medic' OR role = 'engineer'" },
   },
   {
     number: 8,
     section: "Corridors",
     goal: "You will need equipment. Find the items that are tools or batteries.",
-    check: { match: "key", key: "name", sql: "SELECT name FROM items WHERE type IN ('tool', 'battery')" },
+    check: { match: "rows", sql: "SELECT id, name FROM items WHERE type IN ('tool', 'battery')" },
   },
   {
     number: 9,
     section: "Corridors",
     goal: "Why is the crew locked in? Find the messages in VEGA's log that mention LOCKDOWN.",
-    check: { match: "key", key: "message", sql: "SELECT message FROM ai_log WHERE message LIKE '%LOCKDOWN%'" },
+    check: { match: "rows", sql: "SELECT id, message FROM ai_log WHERE message LIKE '%LOCKDOWN%'" },
   },
   {
     number: 10,
     section: "Storage",
     goal: "The cargo lift to the upper decks has no power, but Storage is full of batteries. Sort the batteries by charge, from the fullest to the emptiest.",
     check: {
-      match: "key",
-      key: "name",
+      // The sorted charges alone also show the batteries in the right order.
+      match: "rows",
       ordered: true,
-      sql: "SELECT name FROM items WHERE type = 'battery' ORDER BY charge DESC",
+      sql: "SELECT id, name, charge FROM items WHERE type = 'battery' ORDER BY charge DESC",
     },
   },
   {
@@ -98,9 +101,8 @@ export const MISSIONS = [
     section: "Storage",
     goal: "The cargo lift has room for only 3 batteries. Find the 3 batteries with the most charge.",
     check: {
-      match: "key",
-      key: "name",
-      sql: "SELECT name FROM items WHERE type = 'battery' ORDER BY charge DESC LIMIT 3",
+      match: "rows",
+      sql: "SELECT id, name, charge FROM items WHERE type = 'battery' ORDER BY charge DESC LIMIT 3",
     },
   },
   {
@@ -225,11 +227,13 @@ function meetsGoal(db, check, outcome) {
   const expected = runExpected(db, check.sql);
   const actualColumns = outcome.columns.map(normalizeName);
 
-  if (check.match === "key") {
-    const position = actualColumns.indexOf(normalizeName(check.key));
-    if (position === -1) return false;
-    const actualValues = outcome.rows.map((row) => [row[position]]);
-    return sameRows(actualValues, expected.rows, check.ordered);
+  if (check.match === "rows") {
+    if (outcome.rows.length !== expected.rows.length) return false;
+    return expected.columns.some((_, j) =>
+      actualColumns.some((_, i) =>
+        sameRows(column(outcome.rows, i), column(expected.rows, j), check.ordered)
+      )
+    );
   }
 
   if (check.match === "values") {
