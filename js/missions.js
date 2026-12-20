@@ -14,6 +14,8 @@ export const TOTAL_MISSIONS = 20;
  * - "values": the result has the expected number of rows, and some of its
  *   columns hold exactly the expected query's rows (in any order). Column
  *   names and order are free, so a join's two `name` columns are fine.
+ * - "state": for statements that change the database. After any successful
+ *   statement, `sql` must return 1 (true) for the database as it is now.
  * With `ordered: true` the rows must also come in the expected order.
  */
 export const MISSIONS = [
@@ -122,6 +124,45 @@ export const MISSIONS = [
       sql: "SELECT rooms.name, COUNT(*) FROM crew INNER JOIN rooms ON crew.room_id = rooms.id WHERE crew.status = 'locked' GROUP BY rooms.name",
     },
   },
+  {
+    number: 16,
+    section: "AI Core",
+    goal: "The AI Core door needs command clearance. The admin keycard (item 14) lies inside: add it to your inventory.",
+    check: { match: "state", sql: "SELECT EXISTS (SELECT 1 FROM inventory WHERE item_id = 14)" },
+  },
+  {
+    number: 17,
+    section: "AI Core",
+    goal: "With the admin keycard you control the doors, but the batteries hold enough energy for only 2 crew modules. Choose 2 crew modules and unlock their doors.",
+    check: {
+      match: "state",
+      sql: "SELECT COUNT(*) = 2 FROM doors WHERE locked = 0 AND room_id IN (SELECT id FROM rooms WHERE type = 'crew_module')",
+    },
+  },
+  {
+    number: 18,
+    section: "AI Core",
+    goal: "VEGA tracks the admin keycard. Remove the used keycard from your inventory.",
+    check: { match: "state", sql: "SELECT NOT EXISTS (SELECT 1 FROM inventory WHERE item_id = 14)" },
+  },
+  {
+    number: 19,
+    section: "AI Core",
+    goal: "One crew member is injured. Move them to the medbay.",
+    check: {
+      match: "state",
+      sql: "SELECT EXISTS (SELECT 1 FROM crew INNER JOIN rooms ON crew.room_id = rooms.id WHERE crew.status = 'injured' AND rooms.type = 'medbay')",
+    },
+  },
+  {
+    number: 20,
+    section: "AI Core",
+    goal: "Shut VEGA's lockdown down for good: delete its lockdown directives, but keep the life support directives so the crew can breathe.",
+    check: {
+      match: "state",
+      sql: "SELECT NOT EXISTS (SELECT 1 FROM ai_directives WHERE type = 'lockdown') AND (SELECT COUNT(*) FROM ai_directives WHERE type = 'life_support') = 2",
+    },
+  },
 ];
 
 /**
@@ -135,11 +176,6 @@ export function createMissionTracker(db) {
     /** The current mission, or null when every available mission is complete. */
     get current() {
       return MISSIONS[index] ?? null;
-    },
-
-    /** The section of the last available mission, shown when all are complete. */
-    get lastSection() {
-      return MISSIONS[MISSIONS.length - 1].section;
     },
 
     /**
@@ -157,7 +193,9 @@ export function createMissionTracker(db) {
 }
 
 function meetsGoal(db, check, outcome) {
-  if (!outcome.ok || outcome.kind !== "rows") return false;
+  if (!outcome.ok) return false;
+  if (check.match === "state") return db.selectValue(check.sql) === 1;
+  if (outcome.kind !== "rows") return false;
 
   const expected = runExpected(db, check.sql);
   const actualColumns = outcome.columns.map(normalizeName);

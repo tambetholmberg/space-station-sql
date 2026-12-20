@@ -20,8 +20,9 @@ function showMission(missions) {
     missionLabel.textContent = `Mission ${mission.number} / ${TOTAL_MISSIONS} · ${mission.section}`;
     missionGoal.textContent = mission.goal;
   } else {
-    missionLabel.textContent = `${missions.lastSection} complete`;
-    missionGoal.textContent = `You have completed the ${missions.lastSection} section. The next section is coming soon.`;
+    missionLabel.textContent = "All missions complete";
+    missionGoal.textContent =
+      "VEGA's lockdown is over: its lockdown directives are gone and Kalev-7 is yours again.";
   }
   missionPanel.hidden = false;
 }
