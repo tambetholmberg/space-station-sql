@@ -7,6 +7,7 @@
   --accent: #4fb3ff;
   --alert: #ff4d4d;
   --ok: #6fdc8c;
+  --warn: #f2b84b;
   --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
 }
 
@@ -92,17 +93,37 @@ body {
   grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
   align-items: start;
-  max-width: 1280px;
+  max-width: 1680px;
   margin: 0 auto;
   padding: 1.5rem;
 }
 
+/* Narrow: map, terminal and schema stacked. Medium: the map above the terminal
+   and the schema. Wide: map, terminal and schema side by side. */
 @media (min-width: 900px) {
   .layout {
     grid-template-columns: minmax(0, 1fr) 300px;
   }
 
+  .map {
+    grid-column: 1 / -1;
+  }
+
   .schema {
+    position: sticky;
+    top: 1.5rem;
+    max-height: calc(100vh - 3rem);
+    overflow-y: auto;
+  }
+}
+
+@media (min-width: 1200px) {
+  .layout {
+    grid-template-columns: 360px minmax(0, 1fr) 300px;
+  }
+
+  .map {
+    grid-column: auto;
     position: sticky;
     top: 1.5rem;
     max-height: calc(100vh - 3rem);
@@ -403,4 +424,102 @@ button:disabled {
 
 .schema-ref {
   color: var(--accent);
+}
+
+/* Station map */
+
+.map {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+}
+
+.map h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.deck + .deck {
+  margin-top: 1rem;
+}
+
+.deck-name {
+  margin: 0 0 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.deck-rooms {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 0.5rem;
+}
+
+.room {
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.room p {
+  margin: 0;
+}
+
+.room-name {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.room-oxygen,
+.room-door,
+.room-crew {
+  font-family: var(--mono);
+  color: var(--muted);
+}
+
+.room-door[data-door="locked"] {
+  color: var(--warn);
+}
+
+.room-door[data-door="open"] {
+  color: var(--ok);
+}
+
+.room-crew:not([data-crew="0"]) {
+  color: var(--text);
+}
+
+.room[data-low-oxygen] {
+  border-color: rgb(255 77 77 / 0.6);
+  background: rgb(255 77 77 / 0.08);
+}
+
+.room-alert {
+  padding: 0 0.3rem;
+  border-radius: 3px;
+  background: var(--alert);
+  color: #1a0505;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.room[data-here] {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.room-here {
+  margin-bottom: 0.2rem !important;
+  color: var(--accent);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
 }

@@ -3,6 +3,15 @@
 
 export const TOTAL_MISSIONS = 20;
 
+/** Where the player is on the station map during each section. */
+export const SECTION_ROOMS = {
+  "Cryo Bay": "Cryo Bay",
+  Corridors: "Corridor A",
+  Storage: "Storage",
+  Comms: "Comms",
+  "AI Core": "AI Core",
+};
+
 /**
  * How a mission is checked:
  * - "exact": the result has the same columns (in any order) and the same rows
@@ -178,9 +187,14 @@ export function createMissionTracker(db) {
       return MISSIONS[index] ?? null;
     },
 
+    /** The section the player is in: the last one once every mission is complete. */
+    get section() {
+      return (MISSIONS[index] ?? MISSIONS[MISSIONS.length - 1]).section;
+    },
+
     /** Goes back to the first mission of the current section. */
     restartSection() {
-      const { section } = MISSIONS[index] ?? MISSIONS[MISSIONS.length - 1];
+      const { section } = this;
       index = MISSIONS.findIndex((mission) => mission.section === section);
     },
 

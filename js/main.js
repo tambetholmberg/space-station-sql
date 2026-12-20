@@ -3,10 +3,11 @@
 import { openStationDatabase, listTables, snapshotDatabase, restoreDatabase } from "./db.js";
 import { createQueryRunner } from "./query.js";
 import { renderOutcome } from "./terminal.js";
-import { createMissionTracker, TOTAL_MISSIONS } from "./missions.js";
+import { createMissionTracker, TOTAL_MISSIONS, SECTION_ROOMS } from "./missions.js";
 import { readSchema, renderSchema } from "./schema.js";
 import { attachAutocomplete } from "./autocomplete.js";
 import { createHud } from "./hud.js";
+import { renderMap } from "./map.js";
 
 const status = document.querySelector("#status");
 const editor = document.querySelector("#sql-editor");
@@ -19,6 +20,7 @@ const missionFeedback = document.querySelector("#mission-feedback");
 const restartButton = document.querySelector("#restart-button");
 const resetButton = document.querySelector("#reset-button");
 const schemaPanel = document.querySelector("#schema");
+const mapPanel = document.querySelector("#map");
 const hudElements = {
   mission: document.querySelector("#hud-mission"),
   crew: document.querySelector("#hud-crew"),
@@ -55,6 +57,12 @@ try {
   const missions = createMissionTracker(db);
   const hud = createHud(hudElements, db);
 
+  // The top bar and the map show the current data and section.
+  const showStation = () => {
+    hud.update(missions);
+    renderMap(mapPanel, db, SECTION_ROOMS[missions.section]);
+  };
+
   // The data at the start of the game and at the start of the current section.
   const gameStart = snapshotDatabase(db);
   let sectionStart = gameStart;
@@ -65,7 +73,7 @@ try {
     if (outcome.ok && outcome.kind === "changes") renderSchema(schemaPanel, db);
 
     const completed = missions.submit(outcome);
-    hud.update(missions);
+    showStation();
     if (!completed) {
       showFeedback(null);
       return;
@@ -85,7 +93,7 @@ try {
     restoreDatabase(db, sectionStart);
     missions.restartSection();
     renderSchema(schemaPanel, db);
-    hud.update(missions);
+    showStation();
     result.replaceChildren();
     showMission(missions);
     showFeedback(`Section restarted. The data is back as it was when the ${missions.current.section} section started.`, "info");
@@ -97,7 +105,7 @@ try {
     sectionStart = gameStart;
     missions.reset();
     renderSchema(schemaPanel, db);
-    hud.update(missions);
+    showStation();
     result.replaceChildren();
     showMission(missions);
     showFeedback("Game reset. The station data is back at its starting state.", "info");
@@ -117,7 +125,7 @@ try {
 
   showMission(missions);
   renderSchema(schemaPanel, db);
-  hud.update(missions);
+  showStation();
   editor.disabled = false;
   runButton.disabled = false;
   restartButton.disabled = false;

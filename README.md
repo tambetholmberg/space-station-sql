@@ -14,7 +14,8 @@ Live link: coming soon at `https://<domain>/sqlgame`.
 
 This section is a draft and will be updated as the game is built.
 
-- The screen has two halves: the **station map** on the left and the **SQL terminal** on the right.
+- The screen has the **station map** on the left, the **SQL terminal** in the middle and the **schema panel** on the right. In a narrow window they are stacked.
+- The **station map** shows the 3 decks and their rooms. Each room shows its oxygen level, whether its door is locked and how many crew members are inside; rooms below 18% oxygen are marked. **You are here** shows where you are. The map is drawn from the database, so it changes when your SQL changes the station.
 - Each mission has a goal shown at the top of the terminal. The **schema panel** lists the tables, their columns and how they relate.
 - Write SQL in the editor and press **Ctrl + Enter** to run it. You always see the real result or the database error message.
 - **Autocomplete** suggests keywords, tables and columns as you type. After `table.` it suggests only that table's columns. Press **Tab** or **Enter** to accept a suggestion, or click it. **Arrow Up** and **Arrow Down** choose another suggestion, and **Escape** closes the list.
@@ -110,6 +111,7 @@ The numbers follow the assignment's list of required SQL features.
 │   ├── missions.js  The missions and how a query result is checked against a goal
 │   ├── schema.js    The schema panel: tables, columns, keys and row counts
 │   ├── hud.js       The top bar indicators: current mission and saved crew
+│   ├── map.js       The station map: decks, rooms, doors, oxygen and crew
 │   ├── terminal.js  Shows query results and error messages
 │   └── autocomplete.js  Suggests keywords, tables and columns in the editor
 └── vendor/
